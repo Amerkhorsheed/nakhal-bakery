@@ -1,0 +1,249 @@
+:root {
+  --crust: #4a2a17;
+  --ink: #35200f;
+  --soft: #6d4a30;
+  --flour: #f7ead2;
+  --gold: #c98a3a;
+  --night: #22140b;
+  --display: 'Marhey', 'Baloo Bhaijaan 2', Tahoma, sans-serif;
+  --body: 'Baloo Bhaijaan 2', Tahoma, sans-serif;
+  --gut: max(5vw, 18px);
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  background: var(--flour);
+  scrollbar-color: #b98a55 transparent;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--flour);
+  font: 500 17px/1.7 var(--body);
+  overflow-x: clip;
+}
+body[data-page='home'] {
+  background: var(--night);
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+main:focus {
+  outline: 0;
+}
+.skip {
+  position: fixed;
+  inset-block-start: -60px;
+  inset-inline-start: 16px;
+  z-index: 99;
+  background: var(--crust);
+  color: #fff;
+  padding: 10px 18px;
+}
+.skip:focus {
+  inset-block-start: 12px;
+}
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10px var(--gut);
+  color: var(--crust);
+  transition: color 0.5s;
+  pointer-events: none;
+}
+.bar a {
+  pointer-events: auto;
+  text-decoration: none;
+}
+.on-dark .bar {
+  color: #fbeacb;
+}
+.logo {
+  display: block;
+  height: 76px;
+  width: auto;
+}
+.brand {
+  position: relative;
+  display: block;
+}
+.brand .logo {
+  position: relative;
+  height: clamp(54px, min(10.4vh, 14.6vw), 88px);
+}
+/* فوق المشاهد الفاتحة يأخذ اللوغو لون كتابة الهيدر نفسه، وفوق المطبخ والفرن يظهر بألوانه الأصلية */
+.brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: url(/assets/brand/logo-mono.svg) center / 100% 100% no-repeat;
+  mask: url(/assets/brand/logo-mono.svg) center / 100% 100% no-repeat;
+  transition: opacity 0.5s;
+}
+.brand .logo {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.on-dark .brand::before,
+body:has(.calm) .brand::before {
+  opacity: 0;
+}
+.on-dark .brand .logo,
+body:has(.calm) .brand .logo {
+  opacity: 1;
+}
+.bar nav {
+  display: flex;
+  gap: clamp(18px, 3vw, 36px);
+}
+.bar nav a {
+  font-weight: 700;
+  padding: 10px 2px;
+  background: linear-gradient(currentColor, currentColor) 100% 82% / 0 2px no-repeat;
+  transition: background-size 0.3s;
+}
+.bar nav a:hover {
+  background-size: 100% 2px;
+}
+body:not([data-page='home']) .bar {
+  position: absolute;
+}
+body[data-page='product'] .bar {
+  position: fixed;
+  color: #fdeed2;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 8px 28px;
+  border-radius: 999px;
+  background: var(--crust);
+  color: #fff1d8;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.25s, transform 0.25s;
+}
+.btn:hover {
+  background: #633a20;
+  transform: translateY(-2px);
+}
+.btn.light {
+  background: #f3cf8f;
+  color: #3a2010;
+}
+.btn.light:hover {
+  background: #ffe0a8;
+}
+.link {
+  font-weight: 700;
+  min-height: 50px;
+  padding: 0 14px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+}
+.draft {
+  font-size: 14px;
+  line-height: 1.6;
+  border-inline-start: 0;
+  color: inherit;
+  opacity: 0.78;
+}
+.draft::before {
+  content: 'مؤقت';
+  font-weight: 700;
+  background: #e9b45a;
+  color: #3a2010;
+  border-radius: 4px;
+  padding: 1px 8px;
+  margin-inline-end: 8px;
+}
+.contact {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.contact div {
+  display: flex;
+  gap: 12px;
+}
+.contact dd {
+  margin: 0;
+}
+.social {
+  display: flex;
+  gap: 18px;
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #f3e3c6;
+  opacity: 0;
+  pointer-events: none;
+}
+
+::view-transition-group(lead) {
+  animation-duration: 0.62s;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.15, 1);
+}
+::view-transition-old(lead),
+::view-transition-new(lead) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+::view-transition-group(lead) {
+  z-index: 2;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.5s;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

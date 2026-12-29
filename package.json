@@ -1,0 +1,19 @@
+{
+  "name": "nakhal-bakery",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/routes.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/baloo-bhaijaan-2": "^6.0.1",
+    "@fontsource/marhey": "^6.0.0",
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

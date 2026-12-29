@@ -1,0 +1,75 @@
+/* أجزاء مشتركة بين الصفحات الداخلية */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  font-size: 16px;
+}
+.crumbs > * {
+  position: relative;
+  padding-block: 8px;
+}
+.crumbs > * + *::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -17px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-40%) rotate(45deg);
+  opacity: 0.6;
+}
+.crumbs a {
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+.others {
+  position: relative;
+  z-index: 2;
+  background: var(--crust);
+  color: #fbe6c2;
+  padding: 44px var(--gut) 20px;
+}
+.others h2 {
+  font-size: clamp(23px, 2.5vw, 36px);
+}
+.others div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 34px;
+  margin-top: 8px;
+}
+.others a {
+  font: 700 clamp(21px, 2.7vw, 41px) / 1.7 var(--display);
+  color: #f0b878;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.others a:hover {
+  color: #fff1d6;
+}
+
+.foot {
+  position: relative;
+  z-index: 2;
+  background: var(--crust);
+  color: #fbe6c2;
+  padding: 40px var(--gut) 44px;
+  display: grid;
+  gap: 8px;
+}
+.foot .logo {
+  height: 96px;
+  margin-bottom: 6px;
+}
+.lost {
+  padding: 180px var(--gut);
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.lost h1 {
+  font-size: 44px;
+}

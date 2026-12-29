@@ -1,0 +1,98 @@
+/* الصفحة الأولى لمن يفضّل تقليل الحركة */
+.calm {
+  background: var(--flour);
+}
+body:has(.calm) .bar {
+  position: absolute;
+  color: #fbeacb;
+}
+.calm-hero {
+  position: relative;
+  min-height: 88vh;
+  display: grid;
+  align-items: center;
+  color: #fdeed2;
+  background: var(--night);
+}
+.calm-hero > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.calm-hero > div {
+  position: relative;
+  padding: 110px var(--gut) 50px;
+  justify-self: start;
+  max-width: 660px;
+  background: radial-gradient(closest-side, #1a0e06cc, transparent);
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.calm h1,
+.calm h2 {
+  font-size: clamp(32px, 4.5vw, 70px);
+}
+.calm-fly {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 30px;
+  align-items: center;
+  padding: 60px var(--gut);
+}
+.calm-fly p {
+  margin-top: 12px;
+  font-size: 20px;
+}
+.calm-kinds {
+  padding: 30px var(--gut) 70px;
+}
+.calm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 22px;
+  margin-top: 24px;
+  --ch: 420px;
+}
+.calm .top {
+  display: none;
+}
+.calm .card {
+  position: static;
+  width: auto;
+  height: auto;
+}
+.calm .card img {
+  aspect-ratio: 1;
+}
+.calm-end {
+  position: relative;
+  min-height: 90vh;
+  background: #140b06;
+  color: #fdeed2;
+  padding: 60px var(--gut);
+  display: grid;
+  align-items: center;
+}
+.calm-end .end-copy {
+  position: relative;
+  inset: auto;
+  width: min(560px, 100%);
+}
+.calm-oven {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+}
+.calm-bye {
+  position: absolute;
+  bottom: 0;
+  left: 6vw;
+  height: min(62%, 46vw);
+  width: auto;
+}
