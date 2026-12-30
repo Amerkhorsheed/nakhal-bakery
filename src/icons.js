@@ -17,6 +17,7 @@ const paths = {
   check: '<path d="m4 12 5 5L20 6"/>',
   link: '<path d="m10 14 4-4m-3-3 2-2a4.25 4.25 0 1 1 6 6l-2 2m-4 4-2 2a4.25 4.25 0 1 1-6-6l2-2"/>',
   arrow: '<path d="M21 12H3m7-7-7 7 7 7"/>',
+  skip: '<path d="m18 6-6 6 6 6M11 6l-6 6 6 6"/>',
   down: '<path d="M5 9l7 7 7-7"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',

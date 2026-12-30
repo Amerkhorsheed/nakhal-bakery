@@ -5,6 +5,7 @@ import { storyPlace } from './lib/story-place.js';
 import { headerFor, markChapter, restoreCatalog } from './navigation.js';
 import { catalogue } from './pages/counter.js';
 import { storefront } from './pages/storefront.js';
+import { openOven } from './pages/opening.js';
 import { bake } from './pages/bake.js';
 import { shopName, shopTitle, catalogueTitle } from './data/editions.js';
 import { setTitle } from './ui.js';
@@ -224,5 +225,12 @@ export function startRouter() {
         ]);
     })
     .then(restoreCatalog)
+    .then(() => {
+      const welcome = () => {
+        if (visits === 1 && route?.name === 'store') openOven();
+      };
+      if (document.hidden) document.addEventListener('visibilitychange', welcome, { once: true });
+      else welcome();
+    })
     .finally(() => document.querySelector('.baking')?.remove());
 }

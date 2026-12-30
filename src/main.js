@@ -13,6 +13,7 @@ import './styles/product.css';
 import './styles/navigation.css';
 import './styles/explorer.css';
 import './styles/boutique.css';
+import './styles/opening.css';
 import { navigation } from './navigation.js';
 import { refreshMotion, startRouter } from './router.js';
 

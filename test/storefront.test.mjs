@@ -1,11 +1,25 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { categories, products, shelfItems } from '../src/data/catalog.js';
 import { editions, shopPhoto, shotOf } from '../src/data/editions.js';
 import { catalogueHtml } from '../src/pages/counter.js';
 import { bakeHtml } from '../src/pages/bake-view.js';
 import { storefrontHtml } from '../src/pages/storefront-view.js';
+
+test('both oven scenes have posters and can start silently before the download finishes', () => {
+  for (const view of ['portrait', 'landscape']) {
+    const asset = (ext) => readFileSync(new URL(`../public/assets/welcome/${view}.${ext}`, import.meta.url));
+    assert.equal(asset('webp').toString('ascii', 8, 12), 'WEBP');
+    const video = asset('mp4');
+    const metadata = video.indexOf('moov');
+    const frames = video.indexOf('mdat');
+    assert.ok(metadata > 0 && metadata < frames, `${view} must use MP4 fast start`);
+    const tracks = video.subarray(metadata, frames);
+    assert.ok(tracks.includes('avc1'));
+    assert.ok(!tracks.includes('soun'));
+  }
+});
 
 test('each cover links to a real piece and keeps the original photo available', () => {
   assert.ok(editions.length > 1);

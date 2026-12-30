@@ -1,0 +1,145 @@
+/* لحظة التحميل الأولى فقط. تبقى الصفحة متاحة إذا تعطّل ملف البرمجة. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  body:has(> main[data-static-store])::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    animation: first-paint 1ms 900ms forwards;
+  }
+}
+@keyframes first-paint {
+  to {
+    visibility: hidden;
+  }
+}
+body:has(> main[data-static-store])::before,
+.oven-welcome {
+  background: #faf8f0 url('/assets/brand/logo.svg') center / clamp(90px, 10vw, 142px) auto no-repeat;
+}
+
+/* تُصوَّر اللقطة بالطول وبالعرض كي تبقى يد الخبّاز والمقبض في الكادر. */
+.oven-welcome {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  color: #fffaf0;
+  outline: none;
+  isolation: isolate;
+  user-select: none;
+  touch-action: manipulation;
+}
+html:not(.quiet) .oven-welcome[open]::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  animation: none;
+}
+.oven-welcome video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.oven-welcome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 48% 49%, transparent 50%, #1d0a005c);
+  pointer-events: none;
+}
+.oven-welcome button {
+  position: absolute;
+  z-index: 1;
+  bottom: max(clamp(16px, 3.2vw, 42px), env(safe-area-inset-bottom) + 10px);
+  right: max(clamp(16px, 3.2vw, 42px), env(safe-area-inset-right) + 12px);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 17px 8px 13px;
+  min-height: 44px;
+  background: #28170dca;
+  color: inherit;
+  border: 1px solid #fff4d475;
+  border-radius: 100px;
+  font:
+    520 14px/1.6 'Alexandria Variable',
+    sans-serif;
+  backdrop-filter: blur(12px);
+  transition: background-color 140ms;
+}
+.oven-welcome button .icon {
+  width: 20px;
+  height: 20px;
+}
+.oven-welcome button:hover {
+  background: #21140aec;
+}
+body[data-boutique] .oven-welcome button:focus-visible {
+  outline: 2px solid #ffdb91;
+  outline-offset: -2px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .oven-welcome button {
+    right: auto;
+    bottom: auto;
+    left: max(16px, env(safe-area-inset-left) + 12px);
+    top: max(16px, env(safe-area-inset-top) + 10px);
+  }
+}
+@media (max-height: 360px) {
+  .oven-welcome button {
+    gap: 4px;
+    padding-inline: 12px 8px;
+    font-size: 13px;
+  }
+}
+@media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 3/2) {
+  .oven-welcome video {
+    object-position: 35% center;
+  }
+}
+@media (min-aspect-ratio: 5/2) {
+  .oven-welcome {
+    background-color: #21150d;
+  }
+  .oven-welcome video {
+    object-fit: contain;
+    margin-inline: auto;
+    max-width: 240dvh;
+    mask-image: linear-gradient(90deg, transparent, black 10% 90%, transparent);
+  }
+}
+.oven-welcome.revealing {
+  animation: welcome-out 0.4s 0.1s ease-in-out both;
+}
+.oven-welcome.revealing::after {
+  background: radial-gradient(ellipse at 50% 62%, #fff8e6 12%, #f9e6c3 62%, #e8bb7dcc);
+  animation: oven-light 0.24s ease-in-out both;
+}
+.oven-welcome.revealing button {
+  opacity: 0;
+}
+@keyframes welcome-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes oven-light {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.96;
+  }
+}
