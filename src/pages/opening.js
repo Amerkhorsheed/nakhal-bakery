@@ -28,6 +28,7 @@ export function openOven() {
     <button type="button" aria-label="تخطّي المقدّمة">تخطّي ${icon('skip')}</button>`;
   const film = overlay.querySelector('video');
   const base = shape.matches ? '/assets/welcome/portrait' : '/assets/welcome/landscape';
+  const light = connection?.effectiveType === '3g' || (connection?.downlink > 0 && connection.downlink < 3.5);
   if (!film.canPlayType('video/mp4')) return;
   film.muted = true;
   film.poster = base + '.webp';
@@ -104,6 +105,6 @@ export function openOven() {
   on(window, 'popstate', dismiss);
   document.body.append(overlay);
   overlay.showModal();
-  film.src = base + '.mp4';
+  film.src = base + (light ? '-lite.mp4' : '.mp4');
   film.play().catch(dismiss);
 }

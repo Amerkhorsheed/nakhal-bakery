@@ -35,7 +35,7 @@ npm ci
 | ماذا | أين |
 |---|---|
 | الاسم والشعار ونص الحكاية وبيانات التواصل | `src/data/site.js` |
-| افتتاحية الفرن | `src/pages/opening.js` و`src/styles/opening.css` ونسختا المشهد الطولية والعرضية في `public/assets/welcome` |
+| افتتاحية الفرن | `src/pages/opening.js` و`src/styles/opening.css`. في `public/assets/welcome` مشهد طولي وآخر عرضي، ولكلّ منهما نسخة أخفّ باسم `-lite.mp4` للاتصالات البطيئة. يحمّل المتصفح فيديو واحداً فقط. |
 | صور التقديم والنصوص الافتتاحية | `src/data/editions.js` و`public/assets/editorial`، والتفاصيل في [EDITORIAL.md](EDITORIAL.md) |
 | الرئيسية والقائمة وصفحة القطعة | `src/pages/storefront-view.js` و`src/pages/counter.js` و`src/pages/bake-view.js` |
 | الأصناف، المنتجات، الأنواع، المكونات والأوزان | `src/data/catalog.js` |

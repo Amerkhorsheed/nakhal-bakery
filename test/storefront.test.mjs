@@ -9,15 +9,20 @@ import { storefrontHtml } from '../src/pages/storefront-view.js';
 
 test('both oven scenes have posters and can start silently before the download finishes', () => {
   for (const view of ['portrait', 'landscape']) {
-    const asset = (ext) => readFileSync(new URL(`../public/assets/welcome/${view}.${ext}`, import.meta.url));
-    assert.equal(asset('webp').toString('ascii', 8, 12), 'WEBP');
-    const video = asset('mp4');
-    const metadata = video.indexOf('moov');
-    const frames = video.indexOf('mdat');
-    assert.ok(metadata > 0 && metadata < frames, `${view} must use MP4 fast start`);
-    const tracks = video.subarray(metadata, frames);
-    assert.ok(tracks.includes('avc1'));
-    assert.ok(!tracks.includes('soun'));
+    const asset = (suffix) =>
+      readFileSync(new URL(`../public/assets/welcome/${view}${suffix}`, import.meta.url));
+    assert.equal(asset('.webp').toString('ascii', 8, 12), 'WEBP');
+    const full = asset('.mp4');
+    const light = asset('-lite.mp4');
+    assert.ok(light.length < full.length);
+    for (const video of [full, light]) {
+      const metadata = video.indexOf('moov');
+      const frames = video.indexOf('mdat');
+      assert.ok(metadata > 0 && metadata < frames, `${view} must use MP4 fast start`);
+      const tracks = video.subarray(metadata, frames);
+      assert.ok(tracks.includes('avc1'));
+      assert.ok(!tracks.includes('soun'));
+    }
   }
 });
 
