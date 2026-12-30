@@ -3,7 +3,7 @@ import { categories, categoryUrl, products, shelfItems } from '../data/catalog.j
 import { captions } from '../data/product-text.js';
 import { shotOf } from '../data/editions.js';
 import { icon, wheat } from '../icons.js';
-import { brand, contactBlock, cut } from '../ui.js';
+import { brand, contactBlock } from '../ui.js';
 
 export const logo = () =>
   `<a class="shop-logo" data-link href="/" aria-label="مخبز نخال، الرئيسية">${brand()}</a>`;
@@ -50,6 +50,7 @@ const first = [
   'kaak-sesame',
   'sweet-cinnamon-roll',
 ];
+const thumbnail = (key) => `/assets/families/${key}.webp`;
 export const families = (selected = null, all = false) => `<nav class="families" aria-label="أصناف المخبز">
   ${
     all
@@ -60,7 +61,7 @@ export const families = (selected = null, all = false) => `<nav class="families"
   ${categories
     .map(
       (c, i) => `<a data-link href="${categoryUrl(c)}" ${c === selected ? 'aria-current="page"' : ''}>
-    ${cut(first[i], '', 'family-picture')}
+    <img class="family-picture" src="${thumbnail(first[i])}" alt="" width="240" height="240" draggable="false" decoding="async">
     <strong>${c.name}</strong>${icon('arrow')}
   </a>`,
     )

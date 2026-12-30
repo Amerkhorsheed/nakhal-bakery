@@ -1,5 +1,8 @@
 /* لحظة التحميل الأولى فقط. تبقى الصفحة متاحة إذا تعطّل ملف البرمجة. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  main[data-static-store] img[loading='lazy'] {
+    animation: defer-shelves 900ms step-end;
+  }
   body:has(> main[data-static-store])::before {
     content: '';
     position: fixed;
@@ -8,6 +11,15 @@
     pointer-events: none;
     animation: first-paint 1ms 900ms forwards;
   }
+}
+@keyframes defer-shelves {
+  from,
+  to {
+    display: none;
+  }
+}
+body:has(> .oven-welcome[open]:not(.buffered, .revealing)) main img[loading='lazy'] {
+  display: none;
 }
 @keyframes first-paint {
   to {

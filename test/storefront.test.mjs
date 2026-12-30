@@ -43,6 +43,9 @@ test('each cover links to a real piece and keeps the original photo available', 
 
 test('the initial documents include usable links to all sections and products', () => {
   const landing = storefrontHtml();
+  const thumbnails = [...landing.matchAll(/src="(\/assets\/families\/[^"]+)"/g)];
+  assert.equal(thumbnails.length, categories.length);
+  for (const [, path] of thumbnails) assert.ok(existsSync(new URL('../public' + path, import.meta.url)));
   for (const href of ['/menu/', '/story/', ...categories.map((c) => '/' + c.slug + '/')]) {
     assert.ok(landing.includes('href="' + href + '"'));
   }

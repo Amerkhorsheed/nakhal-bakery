@@ -36,6 +36,16 @@ export function openOven() {
   const on = listener(ac.signal);
   let frame;
   let timeout = setTimeout(dismiss, 1500);
+
+  // نعطي الفيديو الأولوية على صور الرفوف إلى أن يكتمل تحميله أو يبدأ التلاشي.
+  function loadShelves() {
+    const buffered = film.buffered;
+    if (buffered.length && buffered.end(0) >= film.duration - 0.1) {
+      overlay.classList.add('buffered');
+      film.removeEventListener('progress', loadShelves);
+    }
+  }
+
   function dismiss() {
     if (ac.signal.aborted) return;
     ac.abort();
@@ -62,12 +72,14 @@ export function openOven() {
     film,
     'playing',
     () => {
+      loadShelves();
       clearTimeout(timeout);
       timeout = setTimeout(dismiss, 3600);
       follow();
     },
     { once: true },
   );
+  on(film, 'progress', loadShelves);
   on(film, 'error', dismiss);
   on(overlay, 'click', dismiss);
   on(overlay, 'close', dismiss);

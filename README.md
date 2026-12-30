@@ -40,6 +40,7 @@ npm ci
 | الرئيسية والقائمة وصفحة القطعة | `src/pages/storefront-view.js` و`src/pages/counter.js` و`src/pages/bake-view.js` |
 | الأصناف، المنتجات، الأنواع، المكونات والأوزان | `src/data/catalog.js` |
 | صور كروت الأصناف | `public/assets/categories` |
+| صور شريط الأصناف في الرئيسية والقائمة | نسخ WebP مصغّرة بعرض ٢٤٠ بكسل في `public/assets/families`، مأخوذة من `public/assets/cut` |
 | صور المنتجات على الرف والمسرح | `public/assets/cut` (صورة webp بخلفية شفافة، بنفس اسم الملف)، ومقاسها في `src/data/cuts.js` |
 | لون مسرح كل منتج وكلمته الكبيرة وتأثيره | `src/data/stage.js` |
 | توقيت فصول القصة | `src/story/timeline.js` |
