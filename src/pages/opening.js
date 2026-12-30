@@ -35,7 +35,8 @@ export function openOven() {
   const ac = new AbortController();
   const on = listener(ac.signal);
   let frame;
-  let timeout = setTimeout(dismiss, 1500);
+  let stall;
+  let timeout = setTimeout(dismiss, 1900);
 
   // نعطي الفيديو الأولوية على صور الرفوف إلى أن يكتمل تحميله أو يبدأ التلاشي.
   function loadShelves() {
@@ -50,6 +51,7 @@ export function openOven() {
     if (ac.signal.aborted) return;
     ac.abort();
     clearTimeout(timeout);
+    clearTimeout(stall);
     cancelAnimationFrame(frame);
     overlay.close();
     overlay.remove();
@@ -68,17 +70,19 @@ export function openOven() {
       frame = requestAnimationFrame(follow);
     }
   }
-  on(
-    film,
-    'playing',
-    () => {
-      loadShelves();
-      clearTimeout(timeout);
-      timeout = setTimeout(dismiss, 3600);
-      follow();
-    },
-    { once: true },
-  );
+  on(film, 'playing', () => {
+    clearTimeout(stall);
+    if (frame !== undefined) return;
+    loadShelves();
+    clearTimeout(timeout);
+    timeout = setTimeout(dismiss, 3600);
+    follow();
+  });
+  on(film, 'waiting', () => {
+    if (frame === undefined) return;
+    clearTimeout(stall);
+    stall = setTimeout(dismiss, 550);
+  });
   on(film, 'progress', loadShelves);
   on(film, 'error', dismiss);
   on(overlay, 'click', dismiss);

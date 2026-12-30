@@ -83,7 +83,14 @@ async function prepare(next, saved) {
 
 async function render({ pop = false, from = null, stop, refresh = false } = {}) {
   const id = ++visits;
-  transitioning?.skipTransition();
+  if (transitioning) {
+    // الرجوع السريع قد يلغي الانتقال قبل التقاط الصفحة الجديدة.
+    transitioning.ready.catch((error) => {
+      if (error.name !== 'AbortError') throw error;
+    });
+    transitioning.skipTransition();
+    transitioning = null;
+  }
   const next = parse(location.pathname);
   const saved = refresh ? (page?.position ?? { slide: page?.slide }) : pop ? storyPlace.load() : null;
   const fromIndex = route?.c ? categories.indexOf(route.c) : undefined;
