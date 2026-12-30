@@ -1,57 +1,47 @@
-/* الصفحة الأولى لمن يفضّل تقليل الحركة */
 .calm {
   background: var(--flour);
 }
-body:has(.calm) .bar {
-  position: absolute;
-  color: #fbeacb;
-}
 .calm-hero {
   position: relative;
-  min-height: 88vh;
-  display: grid;
-  align-items: center;
+  height: 100svh;
+  min-height: 360px;
   color: #fdeed2;
-  background: var(--night);
+  background: #200e06;
 }
-.calm-hero > img {
+.calm-hero > * {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
-.calm-hero > div {
-  position: relative;
-  padding: 110px var(--gut) 50px;
-  justify-self: start;
-  max-width: 660px;
-  background: radial-gradient(closest-side, #1a0e06cc, transparent);
-  display: grid;
-  gap: 14px;
-  justify-items: start;
-}
-.calm h1,
-.calm h2 {
-  font-size: clamp(32px, 4.5vw, 70px);
+.calm-hero canvas {
+  display: none;
 }
 .calm-fly {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 30px;
   align-items: center;
-  padding: 60px var(--gut);
+  padding: 120px var(--gut) 50px;
+  background: url(/assets/scenes/clouds-far.webp) center/cover;
+}
+.calm-fly img {
+  width: min(85%, 480px);
+  justify-self: center;
+}
+.calm h2 {
+  font-size: clamp(32px, 4.5vw, 70px);
 }
 .calm-fly p {
   margin-top: 12px;
-  font-size: 20px;
+  font-size: 19px;
+}
+.calm-fly .btn {
+  margin-top: 20px;
 }
 .calm-kinds {
-  padding: 30px var(--gut) 70px;
+  padding: 110px var(--gut) 90px;
 }
 .calm-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
   gap: 22px;
   margin-top: 24px;
   --ch: 420px;
@@ -60,19 +50,35 @@ body:has(.calm) .bar {
   display: none;
 }
 .calm .card {
-  position: static;
+  position: relative;
+  left: auto;
   width: auto;
   height: auto;
 }
 .calm .card img {
   aspect-ratio: 1;
+  flex: none;
+  height: auto;
+}
+.calm .card-label {
+  gap: 2px 9px;
+  padding-inline: 16px;
+}
+.calm .card-jump {
+  height: 36px;
+}
+.calm .card-label strong {
+  font-size: 24px;
+}
+.calm .card-label small {
+  font-size: 16px;
 }
 .calm-end {
   position: relative;
-  min-height: 90vh;
+  min-height: 100svh;
   background: #140b06;
   color: #fdeed2;
-  padding: 60px var(--gut);
+  padding: 110px var(--gut) 80px;
   display: grid;
   align-items: center;
 }
@@ -80,6 +86,7 @@ body:has(.calm) .bar {
   position: relative;
   inset: auto;
   width: min(560px, 100%);
+  max-height: none;
 }
 .calm-oven {
   position: absolute;
@@ -87,7 +94,7 @@ body:has(.calm) .bar {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.45;
+  opacity: 0.4;
 }
 .calm-bye {
   position: absolute;
@@ -95,4 +102,14 @@ body:has(.calm) .bar {
   left: 6vw;
   height: min(62%, 46vw);
   width: auto;
+}
+@media (max-width: 800px) {
+  .calm-end {
+    align-items: start;
+    padding-bottom: 60vw;
+  }
+  .calm-bye {
+    height: 60vw;
+    left: 20vw;
+  }
 }

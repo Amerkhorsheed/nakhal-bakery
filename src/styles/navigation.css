@@ -1,0 +1,716 @@
+.icon {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  vertical-align: middle;
+}
+.wheat {
+  width: 56px;
+  height: auto;
+  flex: none;
+}
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(auto, 1fr) auto minmax(auto, 1fr);
+  align-items: center;
+  padding: max(env(safe-area-inset-top), clamp(14px, 2.5svh, 28px)) var(--gut) 12px;
+  color: #482610;
+  transition: color 0.3s;
+  pointer-events: none;
+}
+body:is([data-page='category'], [data-page='product']) .bar.scrolled {
+  background: linear-gradient(#1f0f09f2, #281409d9);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 #f6be7833;
+  padding-block: max(8px, env(safe-area-inset-top)) 8px;
+}
+body:is([data-page='category'], [data-page='product']) .bar.scrolled::before {
+  opacity: 0;
+}
+body:is([data-page='category'], [data-page='product']) .bar.scrolled .logo {
+  height: clamp(44px, 6svh, 56px);
+}
+.bar a,
+.bar button {
+  pointer-events: auto;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -45%;
+  background: linear-gradient(180deg, #170902ba, #1f100658 48%, transparent);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.on-dark .bar {
+  color: var(--cream);
+}
+.on-dark .bar::before {
+  opacity: 1;
+}
+.logo {
+  display: block;
+  width: auto;
+  height: 76px;
+}
+.brand {
+  display: block;
+  position: relative;
+  justify-self: start;
+}
+.brand .logo {
+  height: clamp(52px, min(8.7svh, 14vw), 82px);
+  opacity: 0;
+}
+.brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask: url(/assets/brand/logo-mono.svg) center / contain no-repeat;
+  transition: transform 0.36s ease;
+}
+.on-dark .brand::before {
+  background: linear-gradient(120deg, #ffdfa5, #ffba64);
+}
+.brand:hover::before {
+  transform: translateY(-2px) rotate(2deg);
+}
+.bar nav,
+.bar-actions,
+.catalog-stops {
+  display: flex;
+  align-items: center;
+  gap: clamp(23px, 3vw, 60px);
+}
+.bar nav a,
+.catalog-stops a {
+  font-weight: 700;
+  font-size: clamp(16px, 1.24vw, 22px);
+  position: relative;
+  line-height: 1.5;
+  padding-block: 12px;
+  transition: color 0.22s;
+}
+.bar nav a::after,
+.catalog-stops a::after {
+  content: '';
+  position: absolute;
+  inset: auto -6px 5px;
+  margin: auto;
+  width: 78%;
+  height: 4px;
+  border-radius: 100% 30%;
+  background: currentColor;
+  transform-origin: right center;
+  transform: rotate(1deg) scaleX(0);
+  transition: transform 0.3s;
+}
+.bar nav :is(a:hover, [aria-current])::after,
+.catalog-stops :is(a:hover, [aria-current])::after {
+  transform: rotate(-2deg) scaleX(1);
+}
+.on-dark .bar nav a {
+  text-shadow: 0 2px 6px #140700b3;
+}
+.on-dark .bar nav :is([aria-current], a:hover) {
+  color: #ffd28a;
+}
+.bar-actions {
+  justify-self: end;
+  gap: 9px;
+}
+.round,
+.menu-open {
+  min-height: 46px;
+  min-width: 46px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #63371355;
+  border-radius: 100px;
+  background: #fff6e84d;
+  transition:
+    color 0.25s,
+    background-color 0.25s,
+    transform 0.2s,
+    border-color 0.25s,
+    box-shadow 0.3s;
+}
+.menu-open {
+  padding: 6px 20px;
+  font-size: 17px;
+  font-weight: 700;
+  background-color: var(--espresso);
+  color: var(--cream);
+  gap: 10px;
+}
+.menu-open .icon {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.55;
+}
+.on-dark .bar .round {
+  border-color: #ffe6bf7d;
+  background: #230f0559;
+}
+.on-dark .menu-open {
+  border-color: transparent;
+  background-color: var(--cream);
+  color: var(--espresso);
+  box-shadow: 0 4px 18px #30120021;
+}
+.bar-actions > .round {
+  backdrop-filter: blur(12px);
+}
+.round:hover,
+.menu-open:hover,
+.on-dark .bar :is(.round, .menu-open):hover {
+  background: #ffce84;
+  color: #381d0a;
+  border-color: #ffce84;
+}
+.round:active,
+.menu-open:active {
+  transform: scale(0.94);
+}
+.motion[hidden],
+.motion .icon-play,
+.quiet .icon-pause {
+  display: none;
+}
+.quiet .icon-play {
+  display: block;
+}
+.motion .icon {
+  width: 17px;
+}
+.saved-open {
+  position: relative;
+}
+.saved-open [data-saved-count] {
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  min-width: 19px;
+  height: 19px;
+  color: #341205;
+  text-align: center;
+  background: var(--honey);
+  font: 700 12px/20px var(--body);
+  padding-inline: 4px;
+  border-radius: 99px;
+  box-shadow: 0 2px 7px #37110f1f;
+}
+.on-dark .saved-open.has-items {
+  color: var(--honey);
+}
+@media (max-width: 950px), (max-height: 480px) and (max-width: 1100px) {
+  .bar {
+    grid-template-columns: 1fr auto;
+    padding-block: max(12px, env(safe-area-inset-top)) 12px;
+  }
+  .bar nav {
+    display: none;
+  }
+  .menu-open {
+    padding: 5px 15px;
+    font-size: 16px;
+    gap: 7px;
+  }
+  .bar-actions {
+    gap: 7px;
+  }
+  .round,
+  .menu-open {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-height: 540px) {
+  .bar {
+    padding-block: max(5px, env(safe-area-inset-top)) 5px;
+  }
+  .brand .logo {
+    height: 46px;
+  }
+}
+@media (max-width: 374px), (max-height: 480px) and (max-width: 870px) {
+  .bar .menu-open {
+    padding: 0 13px;
+  }
+  .bar .menu-open span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  color: var(--ink);
+  padding: 0;
+  border: 0;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #190b039c;
+  backdrop-filter: blur(8px);
+}
+html:not(.quiet) dialog[open]::backdrop {
+  animation: dim 0.28s ease-out backwards;
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+#catalog {
+  width: min(510px, 100%);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 auto 0 0;
+  background: #fff5e3;
+  box-shadow: 12px 0 60px #0e050540;
+}
+#catalog[open] {
+  animation: reveal-menu 0.45s cubic-bezier(0.15, 0.82, 0.22, 1) both;
+}
+@keyframes reveal-menu {
+  from {
+    transform: translateX(-100%);
+  }
+}
+.catalog-sheet {
+  padding: clamp(20px, 4svh, 44px) clamp(18px, 3.8vw, 40px) max(env(safe-area-inset-bottom), 18px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: clamp(12px, 2.4svh, 28px);
+}
+.catalog-head,
+.catalog-head h2,
+.catalog-links a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.catalog-head h2 {
+  font-size: clamp(22px, 5vw, 31px);
+}
+.catalog-head .wheat {
+  color: #ac6024;
+  width: 43px;
+  transform: scaleX(-1);
+}
+.catalog-links {
+  flex: 1;
+  display: grid;
+}
+.catalog-links a {
+  position: relative;
+  border-top: 1px solid #d5b8948c;
+  text-decoration: none;
+  padding: 10px 0;
+  min-height: 88px;
+}
+.catalog-links img {
+  width: clamp(78px, 11svh, 118px);
+  height: clamp(60px, 10svh, 106px);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 5px #66300042);
+  transition: transform 0.4s cubic-bezier(0.15, 0.7, 0.25, 1.4);
+}
+.catalog-links a span {
+  flex: 1;
+}
+.catalog-links strong {
+  display: block;
+  font: 700 clamp(19px, 2.7svh, 26px)/1.6 var(--display);
+}
+.catalog-links small {
+  display: block;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.catalog-links .icon {
+  transition: transform 0.28s;
+}
+.catalog-links a:is(:hover, [aria-current], :focus-visible) {
+  color: #9e4718;
+}
+.catalog-links a:is(:hover, :focus-visible) img {
+  transform: scale(1.09) rotate(-6deg);
+}
+.catalog-links a:is(:hover, :focus-visible) .icon {
+  transform: translateX(-5px);
+}
+.catalog-stops {
+  justify-content: space-between;
+  gap: 6px;
+  border-top: 1px solid #d5b894;
+  padding-top: 8px;
+}
+.catalog-stops a {
+  font-size: 16px;
+  text-decoration: none;
+}
+@keyframes show-kind {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+}
+/* فتحة الفرن، والضوء الساقط من السقف على صينية المخبوزات. */
+#catalog.from-oven {
+  --frame: clamp(8px, 1vw, 16px);
+  width: min(1220px, 94vw);
+  height: fit-content;
+  max-height: 94dvh;
+  margin: auto;
+  color: #ffeed5;
+  background: linear-gradient(120deg, #8d7160, #39302a 10%, #55473c 32%, #241f1c 68%, #635348 90%, #231e1a);
+  padding: var(--frame);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 1px 2px #fff3da88,
+    inset 0 -3px 4px #0a0503bf,
+    0 40px 90px #070300a6,
+    0 0 90px #f081182e;
+}
+#catalog.from-oven[open] {
+  animation: approach-oven 0.45s cubic-bezier(0.14, 0.66, 0.25, 1) backwards;
+}
+@keyframes approach-oven {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+}
+.from-oven .catalog-sheet {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 0;
+  padding: clamp(48px, 5vw, 74px) 0 clamp(32px, 3vw, 48px);
+  gap: clamp(35px, 4vw, 64px);
+  background:
+    radial-gradient(ellipse 52% 96% at 50% 0%, #f9a13761, transparent 98%),
+    radial-gradient(ellipse at 50% 50%, #82401cbd 12%, #351607cc 69%, #150803),
+    url(/assets/scenes/oven.webp) 51% 73% / 300% 840%;
+  border-radius: calc(28px - var(--frame));
+  box-shadow:
+    inset 0 3px 4px #ffcd7c7a,
+    inset 0 -12px 20px #000b,
+    inset 0 0 34px 14px #110600bd;
+}
+.from-oven .catalog-sheet::after {
+  pointer-events: none;
+  content: '';
+  position: absolute;
+  inset: 4px 24% auto;
+  height: 4px;
+  border-radius: 100%;
+  background: #fff4af;
+  box-shadow:
+    0 0 4px #fff3ae,
+    0 3px 20px 4px #ff9416,
+    0 6px 45px 11px #ff912a88;
+}
+.from-oven .catalog-head {
+  justify-content: center;
+  padding-inline: 58px;
+}
+.from-oven .catalog-head h2 {
+  font-size: clamp(28px, 3.8vw, 54px);
+  gap: 19px;
+  text-shadow: 0 4px 14px #28100066;
+}
+.from-oven .catalog-head .wheat {
+  color: #ffd08c;
+  width: 1.55em;
+}
+.from-oven [data-close] {
+  position: absolute;
+  left: clamp(12px, 2.4vw, 32px);
+  top: clamp(14px, 2.4vw, 32px);
+  border-color: #ffe8bd88;
+  background: #26110780;
+  z-index: 2;
+}
+.from-oven [data-close]:hover {
+  background: #ffe3b0;
+}
+.from-oven .catalog-links {
+  --tray: clamp(50px, 5vw, 74px);
+  --tray-edge: clamp(18px, 2.1vw, 29px);
+  --image: clamp(130px, 13vw, 179px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0 clamp(10px, 2vw, 24px);
+}
+.from-oven .catalog-links a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--tray-edge);
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  text-align: center;
+}
+.from-oven .catalog-links a::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--image) + 10px - var(--tray));
+  left: -1px;
+  right: -1px;
+  height: var(--tray);
+  border-bottom: var(--tray-edge) solid transparent;
+  background:
+    linear-gradient(#54230f70, #cc721f80 65%, #f7b664ce 99%) padding-box,
+    url(/assets/shelf/plank.webp) center 36% / 8em 110% padding-box,
+    linear-gradient(
+        #3d2113 calc(100% - var(--tray-edge)),
+        #f3c48e calc(100% - var(--tray-edge)),
+        #673615 calc(100% - var(--tray-edge) + 3px),
+        #261711 94%,
+        #a4652d
+      )
+      border-box;
+  box-shadow: 0 20px 20px -17px #100703a8;
+}
+.from-oven .catalog-links a::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--image) - 16px) 3% auto;
+  height: 24px;
+  background: radial-gradient(closest-side, #210b00d1, #210b004a 65%, transparent);
+}
+.from-oven .catalog-links img {
+  width: 90%;
+  height: var(--image);
+  object-position: 50% 100%;
+  filter: drop-shadow(0 6px 4px #24090088);
+}
+.from-oven [data-kind='sandwich'] img {
+  rotate: 24deg;
+  translate: 0 14%;
+  width: 78%;
+}
+.from-oven [data-kind='croissant'] img {
+  rotate: 20deg;
+  translate: 0 11%;
+  width: 82%;
+}
+.from-oven .catalog-links span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: clamp(16px, 2vw, 24px);
+}
+.from-oven .catalog-links strong {
+  font-size: clamp(18px, 1.8vw, 27px);
+}
+.from-oven .catalog-links :is(a:hover, a:focus-visible) {
+  color: #ffcb78;
+}
+.from-oven .catalog-links a:is(:hover, :focus-visible) img {
+  transform: translateY(-8%) rotate(-4deg) scale(1.09);
+}
+.from-oven .catalog-links a:is(:hover, :focus-visible) .icon {
+  transform: translateX(-3px);
+}
+.from-oven .catalog-links .icon {
+  width: 18px;
+}
+
+/* الباب ينثني من المفصل السفلي، والصينية تقترب من الزائر. */
+.oven-door {
+  position: absolute;
+  inset: 0;
+  transform-origin: center bottom;
+  transform: perspective(1800px) rotateX(-100deg);
+  background:
+    linear-gradient(90deg, #181412, #fff0cf12 8%, transparent 42%, #e0c3970d 76%, #241e1a),
+    linear-gradient(#635244, #302a25 15%, #171411 50%, #3e342c);
+  border-radius: 17px;
+  backface-visibility: hidden;
+  box-shadow:
+    0 -4px 20px 8px #ff9a2659,
+    0 -1px 5px #ffe0ac,
+    inset 0 2px 6px #ffc58d80;
+}
+.oven-handle {
+  position: absolute;
+  inset: 12% 18% auto;
+  height: clamp(19px, 2.3vw, 30px);
+  background: linear-gradient(
+    #685143,
+    #e8c298 15%,
+    #ba946b 28%,
+    #7b583d 43%,
+    #4c3525 68%,
+    #2e1d13 88%,
+    #956e4e
+  );
+  box-shadow:
+    0 14px 14px #000a,
+    inset 0 1px 3px #ffd9a8b8;
+  border-radius: 99px;
+}
+.oven-handle::before,
+.oven-handle::after {
+  content: '';
+  position: absolute;
+  inset: -5px auto -5px 10px;
+  width: 20px;
+  border-radius: 4px;
+  background: linear-gradient(#997c60, #e6ca95 20%, #907053 35%, #342416 80%, #815633);
+  box-shadow:
+    0 2px 6px #241304,
+    inset 0 0 5px #2c1309;
+}
+.oven-handle::after {
+  left: auto;
+  right: 10px;
+}
+.oven-glass {
+  position: absolute;
+  inset: 29% 7% 12%;
+  border-radius: 22px;
+  background:
+    linear-gradient(109deg, #fff1ce2e 12%, transparent 12.2% 13%, #ffe6bc26 13.2% 23%, transparent 23.2%),
+    radial-gradient(ellipse at center, #a7530d55, #0a0400da),
+    url(/assets/scenes/oven.webp) 49% 45% / 262% auto;
+  border: 8px solid #161311;
+  box-shadow:
+    0 2px 2px #efc49440,
+    0 -2px 3px #070503,
+    inset 0 0 20px #120804;
+}
+#catalog[open].from-oven .oven-door {
+  animation: open-oven 1s 0.1s cubic-bezier(0.4, 0.1, 0.18, 1) backwards;
+}
+#catalog[open].from-oven .catalog-links {
+  animation: tray-out 0.72s 0.48s cubic-bezier(0.15, 0.73, 0.28, 1) backwards;
+}
+@keyframes open-oven {
+  from {
+    transform: perspective(1800px) rotateX(0);
+  }
+}
+@keyframes tray-out {
+  from {
+    transform: translateY(-10px) scale(0.84);
+    filter: brightness(0.65);
+  }
+}
+
+@media (max-width: 850px) and (orientation: portrait), (max-width: 510px) {
+  .from-oven .catalog-links {
+    --tray: clamp(30px, 5svh, 55px);
+    --tray-edge: clamp(12px, 2svh, 18px);
+    --image: clamp(70px, min(30vw, 15svh), 170px);
+    grid-template-columns: 1fr 1fr;
+    row-gap: clamp(16px, 3svh, 34px);
+  }
+  .from-oven .catalog-links a:nth-child(3)::after {
+    inset-inline: 26%;
+  }
+  .from-oven .catalog-links a:nth-child(3) {
+    grid-column: span 2;
+  }
+  .from-oven .catalog-links span {
+    padding-top: 14px;
+  }
+  .from-oven .catalog-sheet {
+    padding: clamp(24px, 4svh, 36px) 0;
+    gap: clamp(14px, 3svh, 35px);
+  }
+  .from-oven .catalog-head h2 {
+    font-size: clamp(23px, 6.1vw, 39px);
+    gap: 10px;
+  }
+  .from-oven .catalog-head .wheat {
+    width: 1.4em;
+  }
+  .from-oven .catalog-head {
+    padding-inline: 6px 48px;
+  }
+  .oven-glass {
+    background-size:
+      auto,
+      auto,
+      auto 500%;
+  }
+}
+@media (orientation: landscape) and (max-width: 950px), (orientation: landscape) and (max-height: 550px) {
+  .from-oven .catalog-sheet {
+    gap: 18px;
+    padding: 22px 0;
+  }
+  .from-oven .catalog-links {
+    --image: clamp(70px, min(27svh, 13vw), 125px);
+    --tray: 34px;
+    --tray-edge: 14px;
+  }
+  .from-oven .catalog-links span {
+    padding-top: 14px;
+    gap: 5px;
+  }
+  .from-oven .catalog-links strong {
+    font-size: clamp(14px, 2.4vw, 18px);
+  }
+  .from-oven .catalog-links .icon {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .from-oven .catalog-head h2 {
+    font-size: 21px;
+  }
+  .from-oven .catalog-links span {
+    gap: 6px;
+  }
+  .from-oven .catalog-links strong {
+    font-size: 16px;
+  }
+}
+@media (max-width: 300px) {
+  .catalog-head .wheat {
+    display: none;
+  }
+  .catalog-stops {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 850px) and (orientation: portrait) and (max-height: 690px) {
+  .from-oven .catalog-links {
+    --image: clamp(60px, 13.2svh, 90px);
+    row-gap: 12px;
+  }
+  .from-oven .catalog-sheet {
+    padding-block: 23px 15px;
+  }
+  .from-oven .catalog-links strong {
+    font-size: 16px;
+  }
+}

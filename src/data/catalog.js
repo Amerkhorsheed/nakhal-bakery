@@ -113,6 +113,8 @@ export const shelfItems = (c) =>
         title: c.kind && !name.startsWith(c.kind) ? `${c.kind} ${name}` : name,
         url: productUrl(c, p, v),
       };
-    })
+    }),
   );
 export const cutUrl = (key) => `/assets/cut/${key}.webp`;
+
+export const products = categories.flatMap(shelfItems);

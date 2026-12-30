@@ -1,7 +1,8 @@
 // المشهد الأول: صورة الفرن المصغّر المعتمدة، مفصولة إلى طبقات، كل طبقة تتحرك وحدها.
 // الإحداثيات كلها ببكسل الصورة الأصلية 1350×760.
 import { place } from '../lib/matrix.js';
-import { Motes } from './flour.js';
+import { Mixer } from './mixer.js';
+import { KitchenAir, Motes } from './flour.js';
 
 const W = 1350;
 const H = 760;
@@ -12,9 +13,13 @@ export const HERO_BAKER = { x: 222, y: 560, size: 455 };
 export class HeroScene {
   constructor(rig) {
     this.rig = rig;
-    this.motes = new Motes();
+    this.motes = new Motes(72);
+    this.air = new KitchenAir();
+    this.mixer = new Mixer(rig);
     this.mill = 0;
     this.hook = 0;
+    this.kneadPulse = 0;
+    this.drive = 0;
   }
 
   static assets = [
@@ -22,7 +27,6 @@ export class HeroScene {
     ['b1', 'hero/baker-1.webp'],
     ['b2', 'hero/baker-2.webp'],
     ['b3', 'hero/baker-3.webp'],
-    ['hook', 'hero/hook.webp'],
     ['mill', 'hero/mill.webp'],
   ];
 
@@ -42,14 +46,16 @@ export class HeroScene {
       cy = H / 2;
       return { k, ox: w / 2 - cx * k, oy: h * 0.31 - cy * k, portrait };
     }
-    k = Math.max(w / W, h / H) * (1.03 + p * 0.09);
+    // في الشاشة العريضة نمدّ الظل تحت العنوان كي تبقى الوصلة وأيدي الخباز في مجال الرؤية.
+    const viewWidth = Math.min(w, 2 * h);
+    k = Math.max(viewWidth / W, h / H) * (1.03 + p * 0.09);
     cx = W / 2 - 24 + p * 22;
     cy = H / 2 + 6 - p * 14;
-    const hw = w / k / 2;
+    const hw = viewWidth / k / 2;
     const hh = h / k / 2;
-    cx = Math.max(hw, Math.min(W - hw, w / h < 1.6 ? cx + 90 : cx));
+    cx = Math.max(hw, Math.min(W - hw, Math.min(cx, hw + 56 + p * 34)));
     cy = Math.max(hh, Math.min(H - hh, cy));
-    return { k, ox: w / 2 - cx * k, oy: h / 2 - cy * k, portrait };
+    return { k, ox: viewWidth / 2 - cx * k, oy: h / 2 - cy * k, portrait };
   }
 
   // ضغطة عجن: دفعٌ سريع وعودة أبطأ
@@ -63,25 +69,27 @@ export class HeroScene {
     const cam = this.camera(p);
     const { k } = cam;
     this.cam = cam;
-    const mx = mouse[0] * 5;
-    const my = mouse[1] * 3;
+    const mx = mouse[0] * 11;
+    const my = mouse[1] * 6;
     // عمق بسيط: القريب من الكاميرا ينزاح أكثر من البعيد
     const at = (x, y, d) => place({ x: cam.ox + (x + mx * d) * k, y: cam.oy + (y + my * d) * k, scale: k });
     const spin = 1 + Math.min(2.2, Math.abs(speed) * 1.6);
     this.mill += dt * 0.15 * spin;
-    this.hook += dt * 0.62 * spin;
-
+    // تخزين زاوية الدوران يمنع أي قفزة عند تغيير السرعة. يتباطأ المحرّك تدريجياً بعد اللمس.
+    const response = this.kneadPulse > this.drive ? 10 : 4.5;
+    this.drive += (this.kneadPulse - this.drive) * (1 - Math.exp(-dt * response));
+    this.hook += dt * 0.47 * Math.sqrt(spin) * (1 + 0.62 * this.drive);
+    const turn = this.mixer.rotation(this.hook, this.drive);
     R.begin();
     R.sprite('plate', {
       w: W,
       h: H,
       m: at(0, 0, 0.3),
       grid: [1, 1],
-      stir: [435, 246, 96, 34],
-      time: t * 0.55,
+      stir: turn,
       glow: [800, 240, 190, 0.1 * S(t * 0.7) + 0.05 * S(t * 1.9)],
     });
-    R.frames('hook', this.hook, { cols: 8, rows: 6, count: 48, w: 240, h: 200, m: at(300, 89, 0.3) });
+    this.mixer.draw(turn, at(0, 0, 0.3));
     if (R.has('mill'))
       R.frames('mill', this.mill, { cols: 10, rows: 10, count: 96, w: 400, h: 288, m: at(830, 295, 0.35) });
 
@@ -122,7 +130,7 @@ export class HeroScene {
           seg: [95, 75, 145, 170],
           r: [92, 118],
           pivot: [140, 225],
-          rot: (0.045 * S(t * 1.15) - 0.05 * f) * work - 0.1 * look,
+          rot: (0.045 * S(t * 1.15) - 0.05 * f) * work - 0.1 * look - mouse[1] * 0.03,
         },
         { seg: [212, 330, 262, 335], r: [46, 72], pivot: [230, 340], move: [5 * f * work, 12 * f * work] },
         {
@@ -132,21 +140,35 @@ export class HeroScene {
           scale: [1 + 0.085 * f * work, 1 - 0.135 * f * work],
         },
       ];
-      if (bl > 0.05)
+      if (bl > 0.05 || mouse[0] || mouse[1])
         for (const [x, y] of [
           [154, 138],
           [192, 126],
         ])
-          bones.push({ seg: [x - 3, y, x + 3, y], r: [9, 17], pivot: [x, y + 2], scale: [1, 1 - 0.85 * bl] });
+          bones.push({
+            seg: [x - 3, y, x + 3, y],
+            r: [9, 17],
+            pivot: [x, y + 2],
+            scale: [1, 1 - 0.32 * bl],
+            move: [-mouse[0] * 2, -mouse[1] * 1.6],
+          });
       this.layer('b1', at, 0.75, bones, 1 - Math.max(0, (leave - 0.58) / 0.1));
     }
-    this.motes.draw(R, t, 0.5);
+    this.air.draw(this, t, dt, leave, turn);
+    this.motes.draw(R, t, 0.69);
   }
 
   layer(name, at, depth, bones, alpha = 1) {
     if (alpha <= 0) return;
     const [x, y, w, h] = LAYERS[name];
-    this.rig.sprite(name, { w, h, m: at(x, y, depth), bones, alpha, grid: [44, 54] });
+    this.rig.sprite(name, {
+      w,
+      h,
+      m: at(x, y, depth),
+      bones,
+      alpha,
+      grid: name === 'b1' ? [84, 106] : [44, 54],
+    });
   }
 
   toScreen(x, y) {

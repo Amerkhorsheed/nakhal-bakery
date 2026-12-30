@@ -33,10 +33,12 @@ function program(gl, { vertex, fragment }) {
 }
 
 export class Rig {
+  // حواف الصور مُنعّمة بالشفافية، وحافة الخطّاف تُحسب في المظلّل لتبقى الطبقات متزامنة.
   constructor(canvas, { dprMax = 2 } = {}) {
-    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
     if (!gl) throw new Error('webgl unavailable');
     this.gl = gl;
+    this.maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     this.canvas = canvas;
     this.dprMax = dprMax;
     this.tex = new Map();
@@ -55,6 +57,10 @@ export class Rig {
       x: new Float32Array(MAX_BONES * 4),
       s: new Float32Array(MAX_BONES * 2),
     };
+  }
+
+  program(shaders) {
+    return program(this.gl, shaders);
   }
 
   buffer(data, type = this.gl.ARRAY_BUFFER) {
@@ -94,7 +100,17 @@ export class Rig {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    // بعض الهواتف لا تقبل أطلس الطاحونة بمقاسه الأصلي. نحافظ على نسبة الإطارات.
+    let source = img;
+    const edge = Math.max(img.naturalWidth, img.naturalHeight);
+    if (edge > this.maxTextureSize) {
+      const divisor = Math.ceil(edge / this.maxTextureSize);
+      source = document.createElement('canvas');
+      source.width = Math.round(img.naturalWidth / divisor);
+      source.height = Math.round(img.naturalHeight / divisor);
+      source.getContext('2d').drawImage(img, 0, 0, source.width, source.height);
+    }
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     for (const [k, v] of [
       [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
       [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
@@ -132,7 +148,7 @@ export class Rig {
 
   sprite(
     name,
-    { w, h, m, bones = [], alpha = 1, uv = [0, 0, 1, 1], uv2, mix = 0, grid = [36, 40], stir, time = 0, glow }
+    { w, h, m, bones = [], alpha = 1, uv = [0, 0, 1, 1], uv2, mix = 0, grid = [36, 40], stir, glow, limb },
   ) {
     const texture = this.tex.get(name);
     if (!texture || alpha <= 0) return;
@@ -156,6 +172,7 @@ export class Rig {
       z.x.set([b.rot || 0, mv[0], mv[1], b.half ? 1 : 0], i * 4);
       z.s.set(s, i * 2);
     }
+    gl.uniform2f(u.uLimb, limb?.[0] ?? 0, limb?.[1] ?? 0);
     gl.uniform1i(u.uN, n);
     gl.uniform4fv(u.uSeg, z.seg);
     gl.uniform4fv(u.uRP, z.rp);
@@ -165,9 +182,7 @@ export class Rig {
     gl.uniform4fv(u.uUV2, uv2 || uv);
     gl.uniform1f(u.uMix, uv2 ? mix : 0);
     gl.uniform1f(u.uA, alpha);
-    gl.uniform1f(u.uTime, time);
     gl.uniform4fv(u.uStir, stir || [0, 0, 0, 0]);
-    gl.uniform4f(u.uBright, w, h, 0, 0);
     gl.uniform4fv(u.uGlow, glow || [0, 0, 1, 0]);
     gl.bindBuffer(gl.ARRAY_BUFFER, g.v);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -175,7 +190,7 @@ export class Rig {
     gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0);
   }
 
-  // إطار من صفحة إطارات (للطاحونة وذراع العجانة) مع مزج ناعم بين الإطارين المتجاورين
+  // إطار من صفحة إطارات (للطاحونة) مع مزج ناعم بين الإطارين المتجاورين
   frames(name, turn, { cols, rows, count, ...o }) {
     const f = (((turn % 1) + 1) % 1) * count;
     const a = Math.floor(f) % count;
@@ -266,6 +281,6 @@ export class Rig {
 
   destroy() {
     this.dead = true;
-    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
+    if (!this.gl.isContextLost()) this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 }

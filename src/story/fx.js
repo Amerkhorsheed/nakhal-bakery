@@ -43,7 +43,7 @@ function sprinkles() {
       g.lineTo(28, -8);
       g.stroke();
       g.restore();
-    }
+    },
   );
   return c.toDataURL();
 }
@@ -57,19 +57,24 @@ export class Fx {
     this.dust = new Float32Array(MAX * 4);
   }
 
-  load() {
-    this.rig.warm();
-    return Promise.all([
-      this.rig.load('grains', '/assets/props/grains.webp'),
-      this.rig.load('pot', '/assets/props/pot.webp'),
-      this.rig.load('sprinkle', sprinkles()),
-    ]);
+  load(kinds) {
+    const loads = [];
+    if (kinds.some((k) => GRAIN[k] && k !== 'sprinkle'))
+      loads.push(this.rig.load('grains', '/assets/props/grains.webp'));
+    if (kinds.includes('pour')) loads.push(this.rig.load('pot', '/assets/props/pot.webp'));
+    if (kinds.includes('sprinkle')) loads.push(this.rig.load('sprinkle', sprinkles()));
+    return Promise.all(loads);
+  }
+
+  get active() {
+    return this.air.length > 0 || (this.kind && (this.kind !== 'pour' || this.t < POUR + 2.55));
   }
 
   // المنتج تبدّل: ما في الهواء يتلاشى ولا يبدأ شيء جديد
   clear() {
     for (const q of this.air) q.out = 1;
     this.kind = null;
+    this.rig.begin();
   }
 
   // box: مكان المنتج على الشاشة، ink: لوحة الشوكولا فوق صورته
@@ -78,6 +83,7 @@ export class Fx {
     this.kind = kind;
     this.zone = zone;
     this.t = 0;
+    this.done = false;
     this.debt = 0;
     this.path = [];
     this.ink = null;
@@ -97,7 +103,7 @@ export class Fx {
 
   spawn(dt, box, W, H) {
     const k = this.kind;
-    const u = Math.min(W, H * 1.4) / 1100 + 0.25;
+    const u = clamp(Math.min(W, H * 1.25) / 1150 + 0.22, 0.54, 1.18);
     const cx = box.x + box.w / 2;
     const cy = box.y + box.h / 2;
     const g = GRAIN[k];
@@ -108,9 +114,9 @@ export class Fx {
       };
       // دفعة أولى تنفجر من خلف المنتج، ثم مطر خفيف مستمر
       if (this.t === 0)
-        for (let i = 0; i < 90; i++) {
+        for (let i = 0; i < 64 * u; i++) {
           const a = random(0, 6.28);
-          const v = random(380, 1150) * u;
+          const v = random(270, 730) * u;
           const ox = Math.cos(a) * box.w * 0.42;
           const oy = Math.sin(a) * box.h * 0.4;
           mk({
@@ -121,14 +127,23 @@ export class Fx {
             w: random(-9, 9),
           });
         }
-      for (this.debt += dt * 9; this.debt > 1; this.debt--)
-        mk({ x: random(0, W), y: -30, vy: random(40, 110) * u });
+      for (this.debt += dt * 6; this.debt > 1; this.debt--)
+        mk({
+          x: cx + random(-0.76, 0.76) * box.w,
+          y: -30,
+          vy: random(40, 110) * u,
+          vx: random(-55, 55) * u,
+          bounce: Math.random() < 0.54,
+        });
     }
     if (k === 'sugar')
       for (this.debt += dt * (this.t < 1.6 ? 95 : 26); this.debt > 1; this.debt--)
         this.add({
           k,
-          x: this.t < 1.6 && Math.random() < 0.7 ? cx + random(-0.5, 0.5) * box.w : random(0, W),
+          x:
+            this.t < 1.6 && Math.random() < 0.7
+              ? cx + random(-0.5, 0.5) * box.w
+              : cx + random(-0.8, 0.8) * box.w,
           y: this.t < 1.6 ? box.y - random(40, 160) * u : -10,
           vy: random(50, 150) * u,
           s: random(2.4, 8) * u,
@@ -172,20 +187,38 @@ export class Fx {
         q.x += Math.sin(q.l * 1.7 + q.sway) * 16 * dt;
         q.v = Math.min(1, q.l * 4) * 0.9 * q.a;
       } else {
-        const d = Math.exp(-2.3 * dt);
+        const d = Math.exp(-1.3 * dt);
         q.vx *= d;
-        q.vy = q.vy * d + (90 + q.z * 260) * dt;
+        q.vy = q.vy * d + (325 + q.z * 380) * dt;
+        q.w *= Math.exp(-dt * 0.4);
+        // اصطدام الحبة بالسطح المحدّب قبل تدحرجها إلى الطرف الأقرب.
+        const side = (q.x - box.x) / box.w - 0.5;
+        if (
+          q.bounce &&
+          q.vy > 0 &&
+          Math.abs(side) < 0.41 &&
+          q.y >= box.y + box.h * (0.07 + side * side * 1.45)
+        ) {
+          q.vy *= -0.33;
+          q.vx += Math.sign(side) * random(64, 130);
+          q.w = random(-12, 12);
+          q.bounce = false;
+        }
         sheets[q.k === 'sprinkle' ? 'sprinkle' : 'grains'].push(q);
       }
+      q.vanish = q.k === 'steam' ? 1 : 1 - span(q.y, box.y + box.h * 0.82, box.y + box.h * 1.2);
       if (q.k === 'sugar' || q.k === 'steam')
-        dust.set([q.x, q.y, q.s * rig.dpr, 2 * (q.seed ?? 0) + Math.max(0, q.v)], m++ * 4);
-      if (q.y > H + 40 || q.a <= 0) q.dead = true;
+        dust.set([q.x, q.y, q.s * rig.dpr, 2 * (q.seed ?? 0) + Math.max(0, q.v) * q.vanish], m++ * 4);
+      if (q.y > H + 40 || q.a <= 0 || q.vanish === 0) q.dead = true;
     }
     this.air = this.air.filter((q) => !q.dead);
     for (const [name, l] of Object.entries(sheets)) {
       n = 0;
       for (const q of l)
-        b.set([q.x, q.y, q.s * 1.45 * rig.dpr, q.r, q.c, Math.min(1, q.l * 9) * q.a, 0], n++ * 7);
+        b.set(
+          [q.x, q.y, q.s * 1.45 * rig.dpr, q.r, q.c, Math.min(1, q.l * 9) * Math.max(0, q.a) * q.vanish, 0],
+          n++ * 7,
+        );
       rig.grains(name, b, n);
     }
     rig.points(dust, m, [1, 0.985, 0.95]);
@@ -196,7 +229,7 @@ export class Fx {
   at(v) {
     const [cx, cy, L, A, rot] = this.zone;
     const p = (v - 0.5) * L;
-    const q = A * Math.sin(v * 25);
+    const q = A * Math.sin(v * 25 + 0.22 * Math.sin(v * 11)) * (0.86 + 0.11 * Math.cos(v * 10));
     const c = Math.cos(rot);
     const s = Math.sin(rot);
     return [this.W * (cx + c * p - s * q), this.H * cy + this.W * (s * p + c * q)];
@@ -207,48 +240,62 @@ export class Fx {
     const T0 = 0.75;
     const v = span(t, T0, T0 + POUR);
     const k = box.w / this.W;
-    const u = clamp(box.w / 520, 0.55, 1.15);
-    const up = ease(span(t, 0, 0.5)) * (1 - ease(span(t, T0 + POUR + 0.25, T0 + POUR + 0.8)));
-    const on = ease(span(t, T0 - 0.35, T0)) * (1 - ease(span(t, T0 + POUR - 0.1, T0 + POUR + 0.2)));
-    const p = this.at(v);
-    const hx = box.x + p[0] * k;
-    const hy = box.y + p[1] * k;
+    const u = clamp(Math.min(box.w / 570, box.y / 245), 0.34, 1.05);
+    const flight = 0.17;
+    const up = ease(span(t, 0, 0.4)) * (1 - ease(span(t, T0 + POUR + 0.06, T0 + POUR + 0.6)));
+    const on =
+      ease(span(t, T0 - 0.42, T0 - flight)) * (1 - ease(span(t, T0 + POUR - flight, T0 + POUR + 0.2)));
     if (up > 0) {
       const f = Math.round(on * 7);
       const l = POT_LIP[f];
-      const lx = hx - 6 * u;
-      const ly = Math.min(hy - 95 * u, box.y - 34 * u) - (1 - up) * 120 * u;
-      if (v > 0 && v < 1) {
+      // طرف الخيط في الصورة بعد دوران القطعة وميلها، وفوهة الركوة تسبقه بزمن السقوط.
+      const point = (time) => {
+        const [x, y] = this.at(span(time, T0, T0 + POUR));
+        const dx = x * k - box.w / 2,
+          dy = y * k - box.h / 2;
+        const c = Math.cos(box.angle),
+          s = Math.sin(box.angle);
+        return [box.x + box.w / 2 + c * dx - s * dy, box.y + box.h / 2 + c * dy + s * dx];
+      };
+      const [lx] = point(t + flight);
+      const ly = box.y - 24 * u - (1 - up) * 64 * u;
+      if (t > T0 - flight && t < T0 + POUR) {
         const pts = [];
-        for (let i = 0; i <= 16; i++) {
-          const s = i / 16;
+        const first = span(t, T0 + POUR - flight, T0 + POUR);
+        const last = span(t, T0 - flight, T0);
+        for (let i = 0; i <= 18; i++) {
+          const s = first + ((last - first) * i) / 18;
+          const [x, y] = point(t + flight * (1 - s));
           pts.push([
-            lx + (hx - lx) * s ** 1.8,
-            ly + (hy - ly) * s,
-            (6.5 - 2.8 * Math.sqrt(s)) * u * (1 + 0.08 * Math.sin(i * 1.4 - t * 26)),
+            x,
+            ly + (y - ly) * (0.28 * s + 0.72 * s * s),
+            (5.8 - 2.6 * s) * u * (1 + 0.085 * Math.sin(s * 9 - t * 20)) * Math.min(1, (1 - first) * 3),
           ]);
         }
         this.rig.ribbon(pts);
       }
-      drawPot(this.rig, f, place({ x: lx, y: ly, scale: 0.86 * u, ax: l[0], ay: l[1] }), up);
+      drawPot(this.rig, f, place({ x: lx, y: ly, scale: 0.72 * u, ax: l[0], ay: l[1] }), up);
     }
     if (t < T0 || (this.done && t > T0 + POUR + 1.6)) return;
     const N = 230;
-    const upto = Math.floor(v * N);
+    const upto = Math.ceil(v * N);
     while (this.path.length < upto) {
       this.path.push(this.at(this.path.length / N));
-      if (Math.random() < 0.035)
-        this.drips.push({ i: this.path.length - 1, l: 0, m: random(0.02, 0.06) * this.W });
+      if (Math.random() < 0.022)
+        this.drips.push({ i: this.path.length - 1, l: 0, m: random(0.014, 0.043) * this.W });
     }
     for (const d of this.drips) d.l += (d.m - d.l) * Math.min(1, dt * 1.6);
     this.done = v >= 1;
-    if ((this.beat = (this.beat || 0) + 1) % 2 === 0) this.glaze();
+    // رأس الأثر يلامس الخيط في الإطار نفسه حتى عند انخفاض معدّل الرسم.
+    this.path.push(this.at(v));
+    this.glaze();
+    this.path.pop();
   }
 
   glaze() {
     const g = this.ink;
     const p = this.path;
-    const w = this.W * 0.026;
+    const w = this.W * 0.019;
     if (p.length < 2) return;
     g.clearRect(0, 0, this.W, this.H);
     g.lineCap = g.lineJoin = 'round';
@@ -259,20 +306,21 @@ export class Fx {
       g.moveTo(p[0][0] + d, p[0][1] + e);
       for (let i = 1; i < p.length; i++) g.lineTo(p[i][0] + d, p[i][1] + e);
       g.stroke();
-      g.lineWidth = w * 0.8 * f;
+      g.lineWidth = w * 0.64 * f;
       g.beginPath();
       for (const q of this.drips) {
         const a = p[q.i];
         g.moveTo(a[0] + d, a[1] + e);
-        g.lineTo(a[0] + d, a[1] + q.l + e);
+        g.lineTo(a[0] + d + q.l * 0.07, a[1] + q.l + e);
       }
       g.stroke();
     };
     layer('rgba(40,14,3,.32)', w * 0.22, w * 0.5, 1.2);
     layer('#2a0f06', 0, 0, 1);
-    layer('#4d1f0d', -w * 0.05, -w * 0.09, 0.62);
+    layer('#521f0c', -w * 0.05, -w * 0.09, 0.73);
+    layer('#763b20', -w * 0.09, -w * 0.18, 0.36);
     g.globalAlpha = 0.65;
-    layer('#d09a6e', -w * 0.15, -w * 0.24, 0.13);
+    layer('#d69e78', -w * 0.12, -w * 0.24, 0.085);
     g.globalAlpha = 1;
   }
 }

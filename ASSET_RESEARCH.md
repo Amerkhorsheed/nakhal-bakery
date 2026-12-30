@@ -9,7 +9,7 @@
 | الأصل | المصدر والصانع | الترخيص | تجاري / تعديل / إعادة توزيع / نسب | القرار |
 |---|---|---|---|---|
 | شخصية الخباز بكل وضعياتها، صورة المشهد الأول، صور المنتجات والأصناف والفرن | حزمة `BAKERY_VISUAL_REFERENCE.zip` المرسلة منكم | ملككم، والحزمة لا تذكر ترخيصاً | حسب حقوقكم على الحزمة | **ADAPT**: فصل إلى طبقات، تنظيف، تكبير |
-| إضاءة `abandoned_bakery` (HDRI) | [Poly Haven](https://polyhaven.com/a/abandoned_bakery) | CC0 | نعم / نعم / نعم / لا يلزم | **REUSE**: إضاءة تصيير الطاحونة والذراع والطحين |
+| إضاءة `abandoned_bakery` (HDRI) | [Poly Haven](https://polyhaven.com/a/abandoned_bakery) | CC0 | نعم / نعم / نعم / لا يلزم | **REUSE**: إضاءة تصيير الطاحونة والطحين |
 | سماء `kloofendal_48d_partly_cloudy_puresky` | [Poly Haven](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | CC0 | نعم / نعم / نعم / لا يلزم | **ADAPT**: غيوم مشهد المنطاد، ملوّنة بلون الطحين |
 | خامة `rock_boulder_dry` | [Poly Haven](https://polyhaven.com/a/rock_boulder_dry) | CC0 | نعم / نعم / نعم / لا يلزم | **REUSE**: حجر الطاحونة |
 | خامة `wood_table_worn` | [Poly Haven](https://polyhaven.com/a/wood_table_worn) | CC0 | نعم / نعم / نعم / لا يلزم | **REUSE**: خشب الطاحونة |
@@ -17,6 +17,8 @@
 | شعار نخال | صورة مرسلة منكم (522×414)، أُعيد رسمها متجهياً بنفس الأشكال والألوان | ملككم | حسب حقوقكم | **REUSE**: `public/assets/brand/logo.svg` |
 | خط Marhey (العناوين) | [Google Fonts](https://fonts.google.com/specimen/Marhey) عبر Fontsource | SIL OFL 1.1 | نعم / نعم / نعم مع نص الرخصة / لا يباع منفرداً | **REUSE** |
 | خط Baloo Bhaijaan 2 (النصوص) | [Google Fonts](https://fonts.google.com/specimen/Baloo+Bhaijaan+2) عبر Fontsource | SIL OFL 1.1 | مثل السابق | **REUSE** |
+| خطا Alexandria وAref Ruqaa في الواجهة | حزمتا Fontsource المحليتان | SIL OFL 1.1 | نُسخ الرخص الأربع ضمن `public/licenses` | نصوص الواجهة والتوقيع |
+| لقطات الكروسان والكعك والكاتو | أداة ImageGen المدمجة مع صور الكتالوج | صور مولّدة من المراجع | صور توضيحية لحين اعتماد صور المخبز | [المراجع وأوصاف التوليد](EDITORIAL.md) |
 | Vite 8 | [vite.dev](https://vite.dev) | MIT | أداة بناء فقط | **REUSE** |
 | Real-ESRGAN `realesr-general-x4v3` | نسخة ONNX من [Heliosoph](https://huggingface.co/Heliosoph/realesrgan-onnx) | BSD-3 | أداة تكبير صور محلية، ليست ضمن الموقع | **REUSE** |
 
@@ -60,7 +62,7 @@
 |---|---|---|
 | تحريك الخباز | هيكل عظمي ثنائي الأبعاد فوق رسوماتكم المعتمدة (WebGL): رأس، ذراعان، ساقان، رمش، عجن، تأرجح، تلويح | لا يوجد rig يطابق الشخصية، ورسم شخصية بديلة يغيّر الهوية |
 | الطاحونة الحجرية | نموذج وتصيير محلي في Blender Cycles، 96 إطاراً | المقاطع المناسبة ممنوعة تجارياً |
-| ذراع العجانة | نموذج وتصيير محلي، 48 إطاراً | يجب أن تطابق زاوية وإضاءة صورتكم |
+| ذراع العجانة | مجسّم معدني يدور في WebGL، مع حركة العجين المتزامنة في `mixer.js` و`dough.js` | يجب أن تطابق زاوية وإضاءة صورتكم |
 | منحدر الطحين | نموذج وتصيير محلي | لم نجد بديلاً مناسباً |
 | حيط ورفوف الخشب | نموذج وتصيير محلي بخامة wood_table_worn من Poly Haven (CC0) | يجب أن تطابق زاوية صور المنتجات |
 | صور المنتجات المقصوصة | قص محلي عن الخلفية من صور حزمة المراجع نفسها، بلا أداة خارجية | لتقف المنتجات على الرف وتتحرك على المسرح |

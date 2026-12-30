@@ -1,4 +1,7 @@
 :root {
+  --honey: #ffc16b;
+  --cream: #fff6e5;
+  --espresso: #28150d;
   --crust: #4a2a17;
   --ink: #35200f;
   --soft: #6d4a30;
@@ -75,154 +78,104 @@ main:focus {
   inset-block-start: 12px;
 }
 
-.bar {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 40;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: 10px var(--gut);
-  color: var(--crust);
-  transition: color 0.5s;
-  pointer-events: none;
-}
-.bar a {
-  pointer-events: auto;
-  text-decoration: none;
-}
-.on-dark .bar {
-  color: #fbeacb;
-}
-.logo {
-  display: block;
-  height: 76px;
-  width: auto;
-}
-.brand {
-  position: relative;
-  display: block;
-}
-.brand .logo {
-  position: relative;
-  height: clamp(54px, min(10.4vh, 14.6vw), 88px);
-}
-/* فوق المشاهد الفاتحة يأخذ اللوغو لون كتابة الهيدر نفسه، وفوق المطبخ والفرن يظهر بألوانه الأصلية */
-.brand::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: currentColor;
-  -webkit-mask: url(/assets/brand/logo-mono.svg) center / 100% 100% no-repeat;
-  mask: url(/assets/brand/logo-mono.svg) center / 100% 100% no-repeat;
-  transition: opacity 0.5s;
-}
-.brand .logo {
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-.on-dark .brand::before,
-body:has(.calm) .brand::before {
-  opacity: 0;
-}
-.on-dark .brand .logo,
-body:has(.calm) .brand .logo {
-  opacity: 1;
-}
-.bar nav {
-  display: flex;
-  gap: clamp(18px, 3vw, 36px);
-}
-.bar nav a {
-  font-weight: 700;
-  padding: 10px 2px;
-  background: linear-gradient(currentColor, currentColor) 100% 82% / 0 2px no-repeat;
-  transition: background-size 0.3s;
-}
-.bar nav a:hover {
-  background-size: 100% 2px;
-}
-body:not([data-page='home']) .bar {
-  position: absolute;
-}
-body[data-page='product'] .bar {
-  position: fixed;
-  color: #fdeed2;
-}
-
 .btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
+  justify-content: center;
   align-items: center;
-  min-height: 50px;
-  padding: 8px 28px;
+  gap: 18px;
+  min-height: 54px;
+  padding: 10px 27px;
   border-radius: 999px;
   background: var(--crust);
   color: #fff1d8;
   font-weight: 700;
+  font-size: 18px;
+  line-height: 1.5;
   text-decoration: none;
-  transition: background 0.25s, transform 0.25s;
+  transition:
+    background 0.25s,
+    transform 0.28s,
+    box-shadow 0.3s;
+  touch-action: manipulation;
+}
+.btn .icon {
+  transition: transform 0.3s;
 }
 .btn:hover {
-  background: #633a20;
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px #1e0a0024;
+}
+.btn:hover .icon-arrow {
+  transform: translateX(-4px);
+}
+.btn:active {
+  transform: scale(0.96);
 }
 .btn.light {
-  background: #f3cf8f;
-  color: #3a2010;
+  background: linear-gradient(112deg, #ffcd77, #ffb555);
+  box-shadow:
+    0 8px 26px #22100140,
+    inset 0 1px 0 #fff0c994;
+  color: #321a09;
 }
-.btn.light:hover {
-  background: #ffe0a8;
+.btn.light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 26%, #fff5c88c, transparent 70%);
+  transform: translateX(110%);
+  transition: transform 0.6s;
 }
-.link {
-  font-weight: 700;
-  min-height: 50px;
-  padding: 0 14px;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 7px;
+.btn.light:hover::after {
+  transform: translateX(-110%);
 }
-.draft {
-  font-size: 14px;
-  line-height: 1.6;
-  border-inline-start: 0;
-  color: inherit;
-  opacity: 0.78;
+.btn.outline {
+  background: #2c160b59;
+  border: 1px solid #ffe4baa6;
+  color: #fff5e6;
+  backdrop-filter: blur(8px);
 }
-.draft::before {
-  content: 'مؤقت';
-  font-weight: 700;
-  background: #e9b45a;
-  color: #3a2010;
-  border-radius: 4px;
-  padding: 1px 8px;
-  margin-inline-end: 8px;
+.btn.outline:hover {
+  background: #ffffff24;
+}
+@media (max-width: 600px) {
+  .btn {
+    min-height: 50px;
+    font-size: 16px;
+    gap: 10px;
+    padding: 9px 19px;
+  }
 }
 .contact {
   margin: 0;
-  display: grid;
-  gap: 6px;
-}
-.contact div {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 18px;
 }
-.contact dd {
-  margin: 0;
+.contact :is(a, span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  overflow-wrap: anywhere;
 }
-.social {
-  display: flex;
-  gap: 18px;
+.contact a {
+  text-underline-offset: 5px;
 }
 .veil {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: #f3e3c6;
+  background: radial-gradient(ellipse at 50% 70%, #ffe4b9, #f9c175 60%, #ae5d24);
   opacity: 0;
   pointer-events: none;
 }
 
 ::view-transition-group(lead) {
+  z-index: 2;
   animation-duration: 0.62s;
   animation-timing-function: cubic-bezier(0.6, 0, 0.15, 1);
 }
@@ -231,9 +184,6 @@ body[data-page='product'] .bar {
   height: 100%;
   width: 100%;
   object-fit: cover;
-}
-::view-transition-group(lead) {
-  z-index: 2;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -246,4 +196,118 @@ body[data-page='product'] .bar {
     animation: none !important;
     transition: none !important;
   }
+}
+.quiet *,
+.quiet ::before,
+.quiet ::after {
+  animation: none !important;
+  transition: none !important;
+}
+.baking {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: #241207;
+}
+.baking svg {
+  width: 112px;
+}
+.baking .loaf,
+.baking .cuts {
+  transform-origin: 60px 72px;
+  animation: rise 1.15s ease-in-out infinite alternate;
+}
+.baking .cuts {
+  animation-name: scores;
+}
+@keyframes rise {
+  from {
+    transform: scale(0.8, 0.5);
+    fill: #f4dbb1;
+  }
+  to {
+    transform: scale(1, 1);
+    fill: #d9802e;
+  }
+}
+@keyframes scores {
+  from {
+    transform: scale(0.8, 0.5);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+}
+
+@property --paper {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f2d5a5;
+}
+[data-kind='sandwich'] {
+  --paper: #f6d8a7;
+  --accent: #763812;
+}
+[data-kind='croissant'] {
+  --paper: #e9c2a8;
+  --accent: #572816;
+}
+[data-kind='cake'] {
+  --paper: #f6d1cf;
+  --accent: #862f46;
+}
+[data-kind='kaak'] {
+  --paper: #f5d490;
+  --accent: #884215;
+}
+[data-kind='sweets'] {
+  --paper: #dce1b0;
+  --accent: #475825;
+}
+
+.product-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.product-actions .round {
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--cream);
+  background: #28150d55;
+  border-color: #fff1d66b;
+}
+.product-actions .round:hover {
+  background: var(--cream);
+  color: var(--espresso);
+}
+.save-item[aria-pressed='true'] .icon-heart,
+.saved-open.has-items .icon-heart {
+  fill: currentColor;
+}
+.product-actions .save-item[aria-pressed='true'] {
+  background: #ffdec6;
+  color: #962e2b;
+  border-color: #ffdec6;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }

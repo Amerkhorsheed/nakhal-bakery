@@ -1,0 +1,64 @@
+name: nakhal-bakery
+
+x-common: &common
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 64
+  logging:
+    driver: json-file
+    options:
+      max-size: "5m"
+      max-file: "2"
+
+services:
+  web:
+    <<: *common
+    image: nginx:1.31.8-alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72
+    user: "101:101"
+    entrypoint: [nginx, "-c", "/etc/nakhal/nginx.conf"]
+    command: ["-g", "daemon off;"]
+    mem_limit: 96m
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    volumes:
+      - ./config:/etc/nakhal:ro
+      - ./site:/srv/site:ro
+    networks: [origin]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 20s
+      timeout: 5s
+      start_period: 6s
+      start_interval: 2s
+      retries: 3
+
+  tunnel:
+    <<: *common
+    image: cloudflare/cloudflared:2026.9.1@sha256:b269e8abd07a5bf6f3f4be65d5050b2174eca89c56a0241a8ff32a16aec454e4
+    user: "${DEPLOY_UID:-1000}:${DEPLOY_GID:-1000}"
+    mem_limit: 192m
+    command:
+      - tunnel
+      - --metrics
+      - 0.0.0.0:20241
+      - --protocol
+      - http2
+      - run
+      - --token-file
+      - /run/secrets/tunnel
+    secrets: [tunnel]
+    depends_on:
+      web:
+        condition: service_healthy
+    networks: [origin, egress]
+
+networks:
+  origin:
+    internal: true
+  egress: {}
+
+secrets:
+  tunnel:
+    file: ./secrets/cloudflared.token

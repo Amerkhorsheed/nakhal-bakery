@@ -1,31 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>مخبز نخال | من العجين إلى اللقمة الأولى</title>
+    <title>مخبز نخال | خبز وكروسان وكاتو وحلويات</title>
     <meta
       name="description"
-      content="مخبز نخال: سندويش وكروسان وكاتو وكعك وحلويات. رحلة قصيرة من الطاحونة إلى الفرن."
+      content="تصفّح خبز نخال والكروسان والكاتو والكعك والحلويات. احفظ قطعك المفضّلة وشاركها، أو رافق الخبّاز من العجّانة إلى الفرن."
     />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#2a1a10" />
+    <meta name="theme-color" content="#faf8f0" />
     <meta property="og:title" content="مخبز نخال" />
-    <meta property="og:image" content="/assets/hero/still.webp" />
+    <meta property="og:image" content="/assets/editorial/morning.webp" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <a class="skip" href="#main">إلى المحتوى</a>
-    <header class="bar">
-      <a class="brand" href="/" data-nav="top" aria-label="مخبز نخال، البداية"></a>
-      <nav aria-label="القائمة">
-        <a href="/" data-nav="kinds">الأصناف</a>
-        <a href="/" data-nav="oven">الفرن</a>
-      </nav>
-    </header>
-    <main id="main" tabindex="-1"></main>
+    <header class="bar"></header>
+    <dialog id="catalog" aria-labelledby="menu-title"></dialog>
+    <div class="baking" role="status" aria-label="جارٍ تحضير المخبوزات">
+      <svg width="112" height="84" viewBox="0 0 120 90" aria-hidden="true">
+        <path class="loaf" d="M14 71C-2 68 15 23 58 23s62 44 46 48Z" fill="#edaa55" />
+        <path
+          class="cuts"
+          d="M28 34q12 4 16 14m6-20q12 5 16 15m6-14q11 6 13 14"
+          stroke="#ffdfa1"
+          fill="none"
+          stroke-width="6"
+          stroke-linecap="round"
+        />
+        <path d="M6 75h108" stroke="#cd7940" stroke-width="4" stroke-linecap="round" />
+      </svg>
+    </div>
+    <main id="main" tabindex="-1">
+      <noscript>يحتاج العرض التفاعلي إلى تفعيل JavaScript.</noscript>
+    </main>
     <div class="veil" aria-hidden="true"></div>
-    <noscript>يحتاج هذا الموقع إلى تفعيل JavaScript.</noscript>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

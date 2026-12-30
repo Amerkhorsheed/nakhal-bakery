@@ -20,7 +20,7 @@ const SLOPE = gsap.utils.interpolate(
     [0.48, 0.636],
     [0.33, 0.632],
     [0.2, 0.645],
-  ].map(([x, y]) => ({ x, y }))
+  ].map(([x, y]) => ({ x, y })),
 );
 
 const hopArc = (s) => {
@@ -325,13 +325,17 @@ export function createPerformer({ s, rig, hero, flour, topping, current }) {
       });
     }
     const x = at.x + size * 0.2 * ease(stop);
-    const y = at.y - size * FEET - Math.sin(stop * Math.PI) * size * 0.16;
-    rig.shadow(x, at.y + size * 0.015, size * 0.25, size * 0.034, 0.45 * span(stop, 0.4, 1));
+    const y = at.y - size * (FEET + 0.005) - Math.sin(stop * Math.PI) * size * 0.16;
+    // ظل الجسم يسبق الهبوط، ثم تستقر كل فردة من الحذاء فوق ظل تماس ضيق.
+    rig.shadow(x, at.y, size * 0.31, size * 0.045, 0.48 * span(stop, 0.4, 1));
+    const contact = 0.94 * span(stop, 0.85, 1);
+    rig.shadow(x - size * 0.085, at.y - size * 0.003, size * 0.116, size * 0.014, contact);
+    rig.shadow(x + size * 0.069, at.y - size * 0.005, size * 0.116, size * 0.014, contact);
     if (stop < 0.62) {
       drawPose(rig, 'jump', { x, y, size, flip: true, rot: -0.1, t, anim: { flail: 0.8 } });
     } else {
       const squash = 0.12 * Math.sin(span(stop, 0.62, 1) * Math.PI);
-      drawPose(rig, 'wave', { x, y, size, squash, t, anim: { wave: 1 } });
+      drawPose(rig, 'wave', { x, y, size, squash, t, anim: { wave: 1, gaze: [-s.mouse[0], -s.mouse[1]] } });
     }
   }
 

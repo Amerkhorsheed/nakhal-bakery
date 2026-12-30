@@ -78,14 +78,16 @@ const blink = (t) => {
 function rigFor(pose, t, a) {
   const P = POSES[pose];
   const b = [];
-  const k = blink(t);
-  if (k > 0.05)
+  const k = pose === 'wave' ? 0 : blink(t);
+  const [gx, gy] = a.gaze ?? [0, 0];
+  if (k > 0.01 || gx || gy)
     for (const [x, y] of P.eyes)
       b.push({
-        seg: [x - 5, y, x + 5, y],
-        r: [P.er * 0.72, P.er * 1.5],
-        pivot: [x, y + 2],
-        scale: [1, 1 - 0.86 * k],
+        seg: [x - 2, y, x + 2, y],
+        r: [P.er * 0.57, P.er * 1.52],
+        pivot: [x, y + 1],
+        move: [gx * P.er * 0.14, gy * P.er * 0.1],
+        scale: [1, 1 - 0.28 * k],
       });
   const br = S(t * 2.1);
   switch (pose) {
@@ -132,15 +134,7 @@ function rigFor(pose, t, a) {
       break;
     }
     case 'wave': {
-      // التلويح من المرفق: ثلاث هزّات ثم وقفة قصيرة، كما يفعل الناس
-      const c = t % 3.4;
-      const on = (a.wave ?? 1) * Math.min(1, c * 4) * (c < 2.3 ? 1 : Math.max(0, 1 - (c - 2.3) * 4));
-      b.push({
-        seg: [375, 152, 363, 258],
-        r: [38, 45],
-        pivot: [352, 292],
-        rot: a.toss ?? 0.27 * S(c * 8.2) * on + 0.05,
-      });
+      const on = a.wave ?? 1;
       b.push({
         half: [0, -1, -480, -330],
         pivot: [252, 470],
@@ -151,12 +145,11 @@ function rigFor(pose, t, a) {
         seg: [225, 90, 245, 200],
         r: [98, 118],
         pivot: [245, 262],
-        rot: 0.045 * S(t * 1.6 + 0.6) * (0.4 + on),
+        rot: 0.024 * S(t * 1.6 + 0.6) * (0.4 + on),
       });
       break;
     }
     default: {
-      const g = a.gesture ?? 1;
       b.push({
         half: [0, -1, -480, -330],
         pivot: [255, 470],
@@ -164,13 +157,17 @@ function rigFor(pose, t, a) {
         scale: [1, 1 + 0.007 * br],
       });
       b.push({
-        seg: [418, 220, 372, 262],
-        r: [36, 58],
-        pivot: [325, 295],
-        rot: 0.1 * S(t * 2.4) * g + (a.arm ?? 0),
+        seg: [262, 328, 300, 345],
+        r: [28, 52],
+        pivot: [205, 330],
+        rot: 0.05 * S(t * 2.4 + 0.8) * (a.gesture ?? 1),
       });
-      b.push({ seg: [262, 328, 300, 345], r: [28, 52], pivot: [205, 330], rot: 0.05 * S(t * 2.4 + 0.8) * g });
-      b.push({ seg: [225, 90, 245, 205], r: [98, 120], pivot: [245, 262], rot: 0.04 * S(t * 1.5 + 0.8) });
+      b.push({
+        seg: [225, 90, 245, 205],
+        r: [98, 120],
+        pivot: [245, 262],
+        rot: 0.036 * S(t * 1.5 + 0.8) + (a.gaze?.[1] ?? 0) * 0.06,
+      });
     }
   }
   return b;
@@ -178,7 +175,7 @@ function rigFor(pose, t, a) {
 
 // موضع قبضة اليد في الصورة بعد دوران الذراع حول مفصلها
 const HAND = {
-  wave: { joint: [352, 292], at: [380, 180] },
+  wave: { joint: [356, 241], at: [380, 180] },
   point: { joint: [325, 295], at: [392, 244] },
 };
 export function handAt(pose, rot) {
@@ -190,7 +187,7 @@ export function handAt(pose, rot) {
 export function drawPose(
   rig,
   pose,
-  { x, y, size, rot = 0, flip = false, alpha = 1, squash = 0, t = 0, anim = {}, before }
+  { x, y, size, rot = 0, flip = false, alpha = 1, squash = 0, t = 0, anim = {}, before },
 ) {
   const P = POSES[pose];
   const s = (size / UNIT) * P.u;
@@ -207,13 +204,17 @@ export function drawPose(
     ay: P.c[1],
   });
   before?.(m); // ما تمسكه اليد يُرسم خلف الأصابع
-  rig.sprite(P.file, {
-    w: P.w,
-    h: P.h,
-    alpha,
-    m,
-    bones: rigFor(pose, t, anim),
-  });
+  const args = { w: P.w, h: P.h, alpha, m, bones: rigFor(pose, t, anim), grid: [80, 96] };
+  if (pose === 'wave') {
+    const c = t % 3.8;
+    const wave = (anim.wave ?? 1) * Math.min(1, c * 4) * Math.max(0, Math.min(1, (2.55 - c) * 3));
+    const angle = anim.toss ?? 0.07 + 0.235 * S(c * 7.7) * wave;
+    rig.sprite(P.file, { ...args, limb: [-1, 0] });
+    rig.sprite(P.file, { ...args, limb: [1, angle] });
+  } else if (pose === 'point') {
+    const arm = (anim.arm ?? 0) + 0.075 * S(t * 2.4) * (anim.gesture ?? 1);
+    rig.sprite(P.file, { ...args, limb: [2, arm] });
+  } else rig.sprite(P.file, args);
 }
 
 export function drawLoaf(rig, { x, y, size, rot = 0, alpha = 1 }) {

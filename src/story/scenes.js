@@ -4,7 +4,7 @@ import { clamp, ease, lerp, span } from '../lib/math.js';
 import { hopDrop } from './performer.js';
 import { FLIGHT, GALLERY, LANDING } from './timeline.js';
 
-const HERO_LAYERS = ['plate', 'b1', 'b2', 'b3', 'hook', 'mill'];
+const HERO_LAYERS = ['plate', 'b1', 'b2', 'b3'];
 
 // ظهور واختفاء كل جملة من جمل المنطاد
 const SAY_TIMES = [
@@ -25,6 +25,7 @@ export function createScenes({ s, $, $$, hero, rig, heroRig, current }) {
     sky: $('.sky'),
     skyFar: $('.sky-far'),
     skyNear: $('.sky-near'),
+    breeze: $('.breeze'),
     says: $$('.say'),
     flightEnd: $('.fly-end'),
     flightEndLines: $$('.fly-end span, .fly-end p'),
@@ -74,7 +75,7 @@ export function createScenes({ s, $, $$, hero, rig, heroRig, current }) {
     move(el.heroCanvas, 0, up);
     move(el.heroShade, 0, up);
     show(el.heroShade, rise < 0.6 ? on : 0);
-    if (heroReady && !on) el.heroStill.style.display = 'none';
+    if (!heroReady) move(el.heroStill, 0, up);
 
     const copy = 1 - span(p, 0.22, 0.6);
     show(el.heroCopy, copy);
@@ -92,10 +93,13 @@ export function createScenes({ s, $, $$, hero, rig, heroRig, current }) {
     const clear = ease(span(p, LANDING - 0.1, LANDING + 0.6));
     const fall = span(p, 0.95, GALLERY);
     const drift = (p - 1) * W;
+    const breeze = Math.min(115, W * 0.22) * Math.sin(t * 0.035);
     show(el.skyFar, 1 - clear);
-    move(el.skyFar, drift * 0.035 + t * 1.6, -fall * H * 0.24);
+    const trail = span(p, FLIGHT + 0.8, FLIGHT + 2.15) * (1 - span(p, LANDING - 0.3, LANDING + 0.15));
+    if (show(el.breeze, trail * 0.36)) move(el.breeze, (1 - trail) * W * 0.12, s.mouse[1] * 6);
+    move(el.skyFar, drift * 0.035 + breeze * 0.4 + s.mouse[0] * 8, -fall * H * 0.24);
     show(el.skyNear, rise > 0.45 ? 1 - clear : 0);
-    move(el.skyNear, drift * 0.11 + t * 4, (1 - fall) * H * 0.42 - clear * H * 0.5);
+    move(el.skyNear, drift * 0.11 + breeze + s.mouse[0] * 20, (1 - fall) * H * 0.42 - clear * H * 0.5);
   }
 
   function flightCopy() {
@@ -119,28 +123,30 @@ export function createScenes({ s, $, $$, hero, rig, heroRig, current }) {
     const { p, H, m } = s;
     const enter = ease(span(p, LANDING + 0.05, LANDING + 0.72));
     const leave = ease(span(e, 0.06, 0.6));
-    if (!show(el.gallery, p > LANDING && leave < 1 ? 1 : 0)) return;
+    if (!show(el.gallery, enter * (1 - leave))) return;
     move(el.deck, 0, (1 - enter) * H * 0.85 - leave * H * 1.05 + (e > 0 ? 0 : hopDrop(s)));
 
     const controls = span(p, LANDING + 0.6, LANDING + 0.95) * (1 - span(e, 0.02, 0.2));
+    if (el.gallery.inert !== controls < 0.5) el.gallery.inert = controls < 0.5;
     el.galleryTitle.style.opacity = controls;
     el.galleryFoot.style.opacity = controls;
     el.galleryFoot.style.pointerEvents = controls > 0.5 ? 'auto' : 'none';
 
-    const gap = m.cw * (m.tall ? 0.94 : 0.86);
+    const gap = m.cw * (m.tall ? 1 : 0.97);
     el.cards.forEach((node, i) => {
-      const d = i - s.deck;
+      const count = el.cards.length;
+      const d = i - s.deck - Math.round((i - s.deck) / count) * count;
       const away = Math.abs(d);
       const dip = i === current() ? s.dip : 0;
       const x = -Math.sign(d) * (Math.min(away, 1) * gap + Math.max(0, away - 1) * gap * 0.5);
-      const y = dip * m.ch * 0.035;
-      const z = -Math.min(away, 2.4) * m.ch * 0.36;
-      const turn = clamp(d, -1.4, 1.4) * 34;
+      const y = dip * m.ch * 0.035 + Math.min(away, 1) * m.ch * 0.061;
+      const z = -Math.min(away, 2.4) * m.ch * 0.52;
+      const turn = clamp(d, -1.4, 1.4) * 21 - s.mouse[0] * 2 * (1 - Math.min(1, away));
       node.style.transform =
         `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) ` +
         `rotateY(${turn.toFixed(2)}deg) rotateX(${(-dip * 5).toFixed(2)}deg)`;
       node.style.zIndex = String(20 - Math.round(away * 4));
-      node.style.opacity = clamp(3 - away).toFixed(2);
+      node.style.opacity = clamp((1.8 - away) * 1.6).toFixed(2);
       node.style.setProperty('--dim', (Math.min(away, 1.6) * 0.2).toFixed(2));
     });
   }
@@ -171,6 +177,7 @@ export function createScenes({ s, $, $$, hero, rig, heroRig, current }) {
     show(el.end, copy);
     move(el.end, 0, (1 - ease(copy)) * 34);
     el.end.classList.toggle('live', copy > 0.6);
+    if (el.end.inert !== copy < 0.6) el.end.inert = copy < 0.6;
   }
 
   return function draw(dt) {

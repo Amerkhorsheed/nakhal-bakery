@@ -1,3 +1,4 @@
+import { doughGLSL } from './dough.js';
 // برامج الرسم على بطاقة الشاشة، ويستعملها rig.js وحده.
 
 export const MAX_BONES = 14;
@@ -16,6 +17,7 @@ uniform vec4 uRP[${MAX_BONES}];
 uniform vec4 uX[${MAX_BONES}];
 uniform vec2 uS[${MAX_BONES}];
 uniform int uN;
+uniform vec2 uLimb;
 uniform vec4 uUV;
 varying vec2 vUV;
 varying vec2 vP;
@@ -39,6 +41,18 @@ void main() {
     vec2 k = q * uS[i];
     o += w * (vec2(c * k.x - s * k.y, s * k.x + c * k.y) + vec2(uX[i].y, uX[i].z) - q);
   }
+  // لا تتحرك اللحية مع الكف. يُرسم الساعد في طبقة مستقلة تدور حول الرسغ.
+  if(uLimb.x == 1.){
+    float angle=uLimb.y*(1.-smoothstep(207.,244.,p.y));
+    vec2 d=p-vec2(356.,241.);
+    o+=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*d-d;
+  }
+  if(uLimb.x == 2.){
+    float weight=smoothstep(316.,358.,p.x)*(1.-smoothstep(305.,339.,p.y));
+    vec2 d=p-vec2(325.,295.);
+    float angle=uLimb.y*weight;
+    o+=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*d-d;
+  }
   vP = p;
   vUV = mix(uUV.xy, uUV.zw, a);
   vec2 v = (uM * vec3(p + o, 1.)).xy;
@@ -48,26 +62,39 @@ void main() {
   fragment: `
 precision highp float;
 uniform sampler2D uT;
-uniform float uA, uMix, uTime;
-uniform vec4 uUV, uUV2, uStir, uBright, uGlow;
+uniform float uA, uMix;
+uniform vec2 uLimb;
+uniform vec4 uUV, uUV2, uStir, uGlow;
+${doughGLSL}
 varying vec2 vUV;
 varying vec2 vP;
 
 void main() {
-  vec4 c;
-  if (uStir.z > 0.) {
-    // العجين داخل الوعاء: تدفق دائري مستمر على مرحلتين متداخلتين، بلا قفزة عند الإعادة
-    vec2 q = (vP - uStir.xy) / uStir.zw;
-    float d = length(q), m = 1. - smoothstep(.55, 1., d);
-    if (m > 0.) {
-      vec2 flow = vec2(-q.y, q.x) * uStir.zw * vec2(1., .55) * .34 * m;
-      float f1 = fract(uTime), f2 = fract(uTime + .5), k = abs(f1 * 2. - 1.);
-      vec2 px = (uUV.zw - uUV.xy) / uBright.xy;
-      c = mix(texture2D(uT, vUV - flow * (f1 - .5) * px), texture2D(uT, vUV - flow * (f2 - .5) * px), k);
-    } else c = texture2D(uT, vUV);
-  } else {
-    c = texture2D(uT, vUV);
-    if (uMix > 0.) c = mix(c, texture2D(uT, vUV - uUV.xy + uUV2.xy), uMix);
+  if(abs(uLimb.x)==1.){
+    bool hand=vP.x>333.-max(0.,vP.y-215.)*.58 && vP.y<253.;
+    if(hand!=(uLimb.x>0.)) discard;
+  }
+  vec4 c=texture2D(uT,vUV);
+  if (dot(uStir.xy,uStir.xy) > .5 && vP.x>276. && vP.x<585. && vP.y>200. && vP.y<274.) {
+    // نعزل الطيّة القديمة والجديدة عن انعكاس الوعاء وحافته المعدنية الثابتة.
+    vec2 sampleAt=doughUV(vP,uStir);
+    float surface=sampleAt.y-doughTop(sampleAt.x);
+    float inside=smoothstep(-11.,-3.,max(surface,vP.y-doughTop(vP.x)))
+                *smoothstep(.2,3.8,bowlRim(vP.x)-vP.y);
+    vec4 dough=texture2D(uT,vUV+(sampleAt-vP)/vec2(1350.,760.));
+    float radius=reach(vP.y,uStir);
+    float dx=vP.x-421.-radius*uStir.x;
+    float z=radius*uStir.y+sqrt(max(0.,196.-dx*dx));
+    float depth=clearance(vP,sampleAt,dx,z);
+    float press=bell(dx,18.);
+    float contact=press*bell(depth+1.,3.7);
+    float shade=bell(dx-9.,24.)*bell(depth-3.,16.);
+    float lip=press*bell(depth+5.,2.8);
+    float skin=smoothstep(-3.,8.,surface);
+    dough.rgb*=1.+skin*(.009*(sampleAt.y-vP.y)-.31*contact-.16*shade+.06*lip);
+    c=mix(c,dough,inside);
+  } else if (uMix>0.) {
+    c=mix(c,texture2D(uT,vUV-uUV.xy+uUV2.xy),uMix);
   }
   if (uGlow.w > 0.) {
     vec2 g = (vP - uGlow.xy) / uGlow.z;

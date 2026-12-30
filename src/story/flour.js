@@ -30,7 +30,7 @@ export class Flour {
       g = 160,
       a = 0.5,
       kind = 'flour',
-    } = {}
+    } = {},
   ) {
     n = Math.round(n * this.quality);
     for (let i = 0; i < n && this.p.length < this.max; i++) {
@@ -98,13 +98,78 @@ export class Motes {
   }
   draw(rig, t, alpha) {
     this.m.forEach((q, i) => {
-      const x = ((q.x + t * 0.008 * q.z + 0.012 * Math.sin(t * 0.5 + q.f)) % 1) * rig.w;
+      const x = ((1 + q.x + t * 0.008 * q.z + 0.012 * Math.sin(t * 0.5 + q.f)) % 1) * rig.w;
       const y = ((((q.y - t * 0.012 * q.z) % 1) + 1) % 1) * rig.h;
-      this.buf.set(
-        [x, y, (2 + q.z * 5) * rig.dpr, alpha * q.z * (0.35 + 0.3 * Math.sin(t * 0.9 + q.f))],
-        i * 4
-      );
+      const edge = Math.min(1, x / 24, (rig.w - x) / 24, y / 24, (rig.h - y) / 24);
+      this.buf[i * 4] = x;
+      this.buf[i * 4 + 1] = y;
+      this.buf[i * 4 + 2] = (2 + q.z * 5) * rig.dpr;
+      this.buf[i * 4 + 3] = edge * alpha * q.z * (0.35 + 0.3 * Math.sin(t * 0.9 + q.f));
     });
     rig.points(this.buf, this.m.length, [1, 0.9, 0.72]);
+  }
+}
+
+// البخار يتصاعد من ثلاثة مواضع على الخبز، ويخف كلما اتسعت الغيمة وارتفعت.
+export class KitchenAir {
+  constructor() {
+    this.steam = new Float32Array(24 * 4);
+    this.dust = new Flour(80);
+    this.lastPress = -1;
+    this.burstArmed = true;
+  }
+  draw(scene, t, dt, leave, turn) {
+    const R = scene.rig;
+    const k = scene.cam.k;
+    const cycle = Math.floor(t * 0.72 - 0.34);
+    if (cycle !== this.lastPress && leave < 0.1) {
+      this.lastPress = cycle;
+      const [x, y] = scene.toScreen(367, 562);
+      this.dust.burst(x, y, {
+        n: 14,
+        speed: 87 * k,
+        up: 1.04,
+        g: 105 * k,
+        a: 0.57,
+        spread: 95 * k,
+        drag: 1.5,
+        kind: 'cream',
+        size: [1.6 * k, 4 * k],
+        life: [0.45, 1.08],
+      });
+    }
+    // رشّة خفيفة من موضع العجن عند ازدياد سرعة المحرّك، مرة واحدة لكل ضغطة.
+    if (scene.drive < 0.12) this.burstArmed = true;
+    if (this.burstArmed && scene.drive > 0.24 && leave < 0.1) {
+      this.burstArmed = false;
+      const [x, y] = scene.toScreen(421 + 79 * turn[0], 236 + 11 * turn[1]);
+      this.dust.burst(x, y, {
+        n: 9,
+        speed: 82 * k,
+        up: 0.4,
+        dir: -Math.PI / 2 - 0.72 * turn[1],
+        g: 64 * k,
+        spread: 31 * k,
+        drag: 1.65,
+        kind: 'cream',
+        size: [1.8 * k, 4.5 * k],
+        life: [0.35, 0.66],
+      });
+    }
+    this.dust.step(dt);
+    this.dust.draw(R);
+    const [x, y] = scene.toScreen(899, 534);
+    if (x > R.w + 80 * k) return;
+    for (let i = 0; i < 24; i++) {
+      const lane = i % 3;
+      const phase = (Math.floor(i / 3) / 8 + lane * 0.37 + t * (0.31 + lane * 0.021)) % 1;
+      const sway = Math.sin(t * 1.55 + lane * 4 - phase * 5) * (4 + phase * 18) + phase * 23;
+      const a = 0.092 * Math.sin(phase * Math.PI) ** 1.35;
+      this.steam[i * 4] = x + (lane * 116 + sway) * k;
+      this.steam[i * 4 + 1] = y - (phase * 138 + (lane === 1 ? 26 : 4)) * k;
+      this.steam[i * 4 + 2] = (30 + phase * 96) * k * R.dpr;
+      this.steam[i * 4 + 3] = 2 * (i + 1) + a;
+    }
+    R.points(this.steam, 24, [1, 0.92, 0.79]);
   }
 }

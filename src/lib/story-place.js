@@ -1,8 +1,5 @@
-// أين وصل الزائر في قصة الصفحة الأولى، حتى يعود إلى نفس الكرت من صفحة الصنف.
-const KEY = 'nakhal-home';
-
+// موضع مستقل لكل زيارة، حتى لو عاد الزائر عدة صفحات إلى الوراء.
 export const storyPlace = {
-  load: () => JSON.parse(sessionStorage.getItem(KEY) || 'null'),
-  save: (place) => sessionStorage.setItem(KEY, JSON.stringify(place)),
-  forget: () => sessionStorage.removeItem(KEY),
+  load: () => history.state?.story,
+  save: (story) => history.replaceState({ ...history.state, story }, ''),
 };
